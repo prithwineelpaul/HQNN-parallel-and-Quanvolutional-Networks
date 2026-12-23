@@ -3,8 +3,7 @@
 Source, data and run records of the paper
 
 > **Do hybrid quantum layers help image classification? A size-matched, multi-seed reproduction of HQNN-Parallel and quanvolutional networks, with circuit-level noise analysis**
-> Prithwineel Paul, Department of Computer Science and Engineering, Institute of Engineering and Management (IEM), University of Engineering and Management (UEM), Kolkata, India. *In preparation.*
-
+> 
 The paper re-examines the two hybrid image classifiers of Senokosov et al., "Quantum machine learning for image classification", *Machine Learning: Science and Technology* 5, 015040 (2024), [doi:10.1088/2632-2153/ad2aef](https://doi.org/10.1088/2632-2153/ad2aef): HQNN-Parallel against a classical network of the same size on MNIST, Medical MNIST and CIFAR-10, and the quanvolutional HQNN-Quanv against the linear kernels CNN1 and CNN4, over several seeds and with tuned learning rates, together with a circuit-level noise analysis and a tuned ablation of 20 kernel designs.
 
 The notebook that ran every experiment is in the code repository [prithwineelpaul/HQNN-parallel](https://github.com/prithwineelpaul/HQNN-parallel). This repository holds the rest: the paper itself, the data behind each table, figure and number in it, the records of every training run, and scripts that rebuild the tables and figures from the data and check the numbers quoted in the text.
