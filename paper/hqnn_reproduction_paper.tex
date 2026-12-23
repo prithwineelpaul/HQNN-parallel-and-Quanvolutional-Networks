@@ -1,0 +1,480 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,makecell,tabularx,array}
+\usepackage{xcolor}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{placeins}
+
+% let floats share pages with text and stay inside their section
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+% Marks a citation whose full text the author has not yet read; remove once checked.
+\newcommand{\nrf}{\textcolor{red}{\,(not read in full)}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\cellalign}{tc}
+
+\title{Do hybrid quantum layers help image classification?\\[4pt]
+\large A size-matched, multi-seed reproduction of HQNN-Parallel and quanvolutional networks, with circuit-level noise analysis}
+\author{Prithwineel Paul\\[2pt]
+\small Department of Computer Science and Engineering, Institute of Engineering and Management (IEM),\\
+\small University of Engineering and Management (UEM), Kolkata, India}
+% TODO: add co-authors and a corresponding e-mail address.
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hybrid quantum--classical neural networks are often reported to match or outperform classical networks while using fewer trainable parameters. We re-examine the two image classifiers of Senokosov et al.\ (2024), a convolutional network with parallel variational circuits (HQNN-Parallel) and a quanvolutional network (HQNN-Quanv), against classical baselines of matched size, over several random seeds, with tuned hyperparameters and with circuit-level noise simulations. On MNIST, HQNN-Parallel reached $99.19\pm0.03\%$ test accuracy after 10 epochs (three seeds; best epoch $99.23\pm0.06\%$), reproducing the reported 99.21\%, but a convolutional network of the same size (45,434 against 45,154 parameters) reached $99.18\pm0.01\%$ (best epoch $99.21\pm0.03\%$), and an equivalence test excluded any difference between the two larger than 0.064 percentage points (pp). The reported advantage rests on a comparison with a network eight times larger that reached 98.71\%. Five alternative five-qubit circuits, one of them without entangling gates, reached 99.06--99.12\%, as did the circuit as drawn in the original paper (99.11\%). On Medical MNIST and CIFAR-10 the hybrid did not differ significantly from a network of the same size ($99.97$ against $99.94\%$ and $81.4$ against $81.0\%$, three seeds each), and neither did the circuit without entangling gates. In the quanvolutional setting, with learning rates chosen on validation images and ten seeds per model, our four-parameter quantum kernel reached $62.4\pm3.0\%$ under the original 100-image protocol, against $76.2\pm1.5\%$ for the 16-parameter classical kernel (CNN4), instead of the reported 67\% against 66\%. On the full test set after 100 epochs it was equivalent to the four-parameter classical kernel within 1.3\,pp (59.3\% against 58.8\%) and trailed CNN4 by 14.4\,pp. The kernel as drawn in the original paper's figure did better, $70.2\pm3.4\%$ under the original protocol and 67.2\% on the full test set, but still trailed CNN4 by 6.6\,pp. Tuning the learning rate and the scale of the angle encoding on validation images raised our kernel to 64.8\%, still 8.9\,pp below the tuned CNN4 (73.7\%). Of 20 quantum kernels trained with tuned settings (five seeds each), none was more accurate than CNN4 after correction for multiple comparisons. The best was the kernel without entanglement, whose output is the classical function $\sin\theta\,\sin(sx+w)$ and which was equivalent to CNN4 within 0.62\,pp; adding CNOTs to it cost 10.1--12.1\,pp. A circuit-level analysis showed that every single-layer kernel whose rotations all precede its CNOTs computes a product of per-pixel sinusoids, its entangling gates deciding only how many pixels each output multiplies. In training, the CNOT pattern made no difference and data re-uploading, which raises the Fourier frequencies of the outputs, did not help, whereas a second layer (+10.3\,pp) or an $X$ readout (+4.4\,pp) recovered part of the loss; across the 20 kernels, accuracy followed the size of the outputs more closely than the number of pixels multiplied, though neither correlation survived correction. Across 36 circuits, the noise grew linearly with the number of CNOTs in each output's light cone. Under noise models calibrated to IBM devices, output error grew in proportion to the CNOT error rate and count, and the 15-CNOT HQNN-Parallel circuit, with its CNOT rings as implemented or as drawn in the original paper, had 1.8--6.0 times the noise-to-signal ratio of the five-CNOT circuits. The accuracy of trained classifiers changed by at most 0.8\,pp with exact noisy expectation values, but fell by up to 5.2\,pp with 1,024 measurement shots. These results agree with an independent re-implementation of HQNN-Parallel on fundus images, where it trailed its classical counterpart, and with recent benchmarks reporting that size-matched classical controls remove the apparent advantage of hybrid models and that entanglement is not what drives their accuracy.
+\end{abstract}
+
+\noindent\textbf{Keywords:} quantum machine learning; hybrid quantum--classical neural networks; quanvolutional networks; benchmarking; reproducibility; hardware noise
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Variational quantum circuits trained inside classical networks are the main form of quantum machine learning that near-term devices can run \citep{preskill2018,cerezo2021}. Image classification is a common test-bed for them, and many studies report hybrid models that match or beat classical networks with fewer trainable parameters. How much of that advantage survives a fair comparison is unsettled. A large benchmark found out-of-the-box classical models outperforming twelve popular quantum classifiers, and quantum models doing as well or better once their entanglement was removed \citep{bowles2024}. A rubric that grades published advantage claims from what the papers report found weak classical baselines and missing tuning parity to be common \citep{alamin2026}.
+
+Senokosov et al.\ \citep{senokosov2024} proposed two hybrid image classifiers. HQNN-Parallel inserts four parallel five-qubit variational circuits between the convolutional feature extractor and the output layer of a small convolutional neural network (CNN). On MNIST \citep{lecun1998} it reached 99.21\% test accuracy, against 98.71\% for a classical CNN with 372,234 parameters, about eight times the hybrid's 45,194. HQNN-Quanv replaces a $2\times2$ convolution by a four-qubit quanvolutional kernel \citep{henderson2020}. Trained on 500 images of $14\times14$ MNIST, it reached $67\pm1\%$ test accuracy on 100 test images, which the authors judged equivalent to a classical kernel with four times as many weights (CNN4, $66\pm2\%$). The evidence-grading rubric mentioned above rated these claims ``Unsupported'' \citep{alamin2026}, and a reproducibility study on fundus photographs found a re-implemented HQNN-Parallel behind a classical CNN with the same layers on five of six datasets \citep{eslami2025}.
+
+Here we test both claims directly, on the original benchmarks. We re-implemented both architectures in PennyLane \citep{bergholm2018} and PyTorch \citep{paszke2019}, compared them with classical models of matched size trained in the same pipeline, repeated every configuration over several seeds, replaced the quantum circuits by five alternative circuits that differ only in their entangling gates, analysed how the entangling pattern, readout, encoding and data re-uploading shape what the quantum kernels compute, trained 20 kernel designs with tuned learning rates and encoding scales, and simulated how each circuit responds to hardware noise and finite measurement shots. Our contributions are:
+\begin{enumerate}
+  \item a multi-seed comparison of HQNN-Parallel with a size-matched CNN on the full MNIST test set, with five hand-designed circuits that isolate the effect of entanglement, the circuit as drawn in the original paper, and equivalence tests at margins taken from the original report, repeated on Medical MNIST and CIFAR-10 (Sections~\ref{sec:exp1} and~\ref{sec:extra});
+  \item a re-evaluation of HQNN-Quanv with learning rates tuned for every model, ten seeds and the full test set, with the kernel both as described and as drawn in the original paper and the same five circuits as alternative kernels (Section~\ref{sec:exp2});
+  \item closed-form expressions showing that the best and the original quantum kernels compute simple classical functions (Section~\ref{sec:circuits}), and a circuit-level analysis of design choices: every single-layer kernel whose rotations all precede its CNOTs computes a product of per-pixel sinusoids whose structure is set by the entangling pattern, the readout basis and the encoding, with data re-uploading versions of the kernels and of the HQNN-Parallel circuits (Section~\ref{sec:design});
+  \item a tuned design ablation: 20 quantum kernels, the original ones and variants that change one design choice or add layers, trained over five seeds with learning rates, and for four of them encoding scales, tuned on validation images, with their circuit metrics measured on real image patches (Section~\ref{sec:exp3});
+  \item a circuit-level noise analysis: depolarizing sweeps, models calibrated to two IBM devices, circuits transpiled to their heavy-hex layouts, finite shots, and the accuracy of trained classifiers with noisy quantum layers (Section~\ref{sec:noise});
+  \item a comparison of these results with the published evidence on hybrid classifiers (Sections~\ref{sec:related} and~\ref{sec:discussion}).
+\end{enumerate}
+
+%======================================================================
+\section{Published evidence on hybrid classifiers}\label{sec:related}
+%======================================================================
+
+\begin{table}[!htbp]
+\centering
+\caption{Published evidence on hybrid quantum--classical classifiers compared with this study. pp, percentage points.}
+\label{tab:lit}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}YYY@{}}
+\toprule
+Study & Models and data & Controls & Main finding \\
+\midrule
+Senokosov et al.\ \citep{senokosov2024} & HQNN-Parallel (MNIST, Medical MNIST, CIFAR-10); HQNN-Quanv ($14\times14$ MNIST, 500/100 images) & 8$\times$-larger CNN on MNIST, size-matched CNNs elsewhere; CNN1/CNN4; single runs (Parallel), 10 models (Quanv); noise-free simulation & 99.21\% against 98.71\% on MNIST; 0.01--0.14\,pp gaps with size-matched CNNs; HQNN-Quanv 67\% $\approx$ CNN4 66\% \\
+This study & The same two architectures, HQNN-Parallel also on Medical MNIST and CIFAR-10; five hand-designed circuits; 20 kernel designs & Size-matched CNN; tuned CNN1/CNN4; 3, 10 and 5 seeds (Exp.~1--3); entanglement ablation; calibrated noise, transpilation, shots & HQNN-Parallel 99.19\% = CNN 99.18\%, no significant gap on the other data sets; quantum kernel 14.4\,pp (tuned 8.9) below CNN4; entanglement-free kernel best \\
+Eslami et al.\ \citep{eslami2025} & HQNN-Parallel and a ResNet-18 transfer-learning hybrid; six fundus datasets & Corresponding classical networks without the quantum layer; SVM and $k$-NN against their quantum versions & HQNN-Parallel below the CNN on 5 of 6 datasets (AUROC $-0.019$ to $-0.177$); quantum models 2--60$\times$ slower to train \\
+Henderson et al.\ \citep{henderson2020} & Quanvolutional network with random circuits; MNIST & CNN; random non-linear classical filters & Beat the CNN, but indistinguishable from random classical filters \\
+Bowles et al.\ \citep{bowles2024} & 12 quantum models, 6 binary tasks, 160 datasets & Out-of-the-box classical models; non-entangled variants & Classical models better overall; no loss without entanglement; quanvolutional network below a plain CNN \\
+Basilewitsch et al.\ \citep{basilewitsch2025} & Hybrid quantum--classical CNNs; binary MNIST, industrial images & Classical CNNs; entangling-gate variants; 10 initializations & Best hybrids had no entangling gates; gain attributed to non-quantum properties \\
+Rubiños Rodríguez et al.\ \citep{rubinos2026} & Four-qubit emulated layer in a CNN; OCT and dementia imaging & 8- and 60-parameter classical layers; no-entanglement variant; 10 seeds & Beat the 8-parameter layer; comparable to the 60-parameter layer; no entanglement comparable or better \\
+Saad et al.\ \citep{saad2026} & Quantum heads on breast-imaging trunks; replicated 57-parameter quantum CNN & Parameter-matched heads; 50-parameter pooling plus logistic regression & Heads on par or slightly behind; non-learned control beat the quantum CNN at every training size \\
+Maheshwari et al.\ \citep{maheshwari2026} & Quantum LSTM and reservoir; financial series & Full LSTM (265,473 params); size-matched classical LSTM; 10 seeds & Quantum LSTM matched the 126$\times$ larger LSTM, and so did the size-matched control \\
+Chen et al.\ \citep{chen2026} & Hybrid quantum temporal CNN; equity ranking & Frozen circuit, classical surrogate, no quantum layer, gradient boosting & Trained and frozen circuits equivalent: a fixed random feature \\
+Lyu and Jabeen \citep{lyu2026} & Hybrid quantum physics-informed networks & Size-matched classical controls; stage-wise timing & Hybrids 10--97$\times$ slower; parameter savings classical \\
+Kashif et al.\ \citep{kashif2025} & Perceptron hybrids, 3--5 qubits; synthetic spiral data, 10--110 features & Smallest ReLU networks reaching 90\%; FLOPs, parameters; no entanglement-free control & Hybrids' FLOPs grew more slowly, from 3.6--3.7$\times$ the classical FLOPs at 10 features \\
+Al-Amin \citep{alamin2026} & Evidence rubric applied to 15 studies & -- & Senokosov et al.\ graded Unsupported (4 of 14) \\
+Gyawali \citep{gyawali2026} & Review of parameter-efficiency claims & -- & Counterparts built by the authors; execution cost not necessarily lower \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Critiques and reproductions of the original report.}
+Al-Amin \citep{alamin2026} proposed the Quantum Advantage Evidence Framework, which scores seven criteria from 0 to 2 using only what a paper reports, and applied it to 15 peer-reviewed studies. Senokosov et al.\ scored 4 of 14 and were graded Unsupported: a single architecture-matched CNN per dataset (score 1), no tuning reported for the classical baselines (0), small problem scale (0), noise-free simulation only (0), single runs for the main model (1), no ablation or simulability test of the quantum component (1), and no released code (1). This grade concerns the strength of the evidence, not whether the claim is false. A review of parameter-efficiency claims by Gyawali \citep{gyawali2026} lists the same comparison with the caveat that its classical counterparts were built by the authors and that the hybrid's execution cost is not necessarily lower, and found no study comparing such hybrids with compressed classical networks of the same size. The one reproduction we found is by Eslami et al.\ \citep{eslami2025}, who re-implemented HQNN-Parallel and a transfer-learning hybrid in the style of Mari et al.\ \citep{mari2020} on six public fundus datasets ($224\times224$ colour images; five-stage grading of diabetic retinopathy, and three-way or binary classification of glaucoma), each against the corresponding classical network without the quantum layer. HQNN-Parallel's area under the ROC curve (AUROC) was below the CNN's on five datasets, by 0.019 to 0.177, and both were near chance on the sixth (0.506 against 0.502); the quantum models took 2 to 60 times longer to train on PennyLane's simulator. The letter does not state how many training runs each result rests on.
+
+\paragraph{Size-matched controls in other hybrid models.}
+Where a classical model of the same size is trained alongside the hybrid, the hybrid's advantage tends to disappear. A quantum LSTM with 2,105 parameters matched a classical LSTM 126 times larger on a financial series, but a classical control of its own size matched it too \citep{maheshwari2026}. A four-qubit emulated layer in a medical-imaging CNN beat an eight-parameter classical layer under a strict parameter budget, but was comparable to a 60-parameter dense layer over ten seeds \citep{rubinos2026}. In breast imaging, variational quantum heads performed on par with or slightly behind parameter-matched classical heads, and a 50-parameter control with no learned feature extractor (average pooling followed by logistic regression) beat a replicated 57-parameter quantum CNN at every training-set size \citep{saad2026}. In an equity-ranking model, a trained quantum layer performed no better than the same circuit frozen at its random initialization, acting as a fixed random feature \citep{chen2026}. Hybrid physics-informed networks with far fewer parameters ran 10--97 times slower than classical ones, and their parameter savings came almost entirely from the classical layers \citep{lyu2026}.
+
+\paragraph{Quanvolution and entanglement.}
+The original quanvolutional network outperformed a CNN on MNIST, but its random quantum filters were statistically indistinguishable from random non-linear classical filters \citep{henderson2020}. In the benchmark of Bowles et al., the quanvolutional network did worse than a plain CNN, and removing entanglement from the quantum models generally gave as good or better accuracy \citep{bowles2024}. Hybrid quantum--classical CNNs reached near-perfect accuracy on small binary MNIST and industrial-image tasks, but the best of them had no entangling gates, which the authors read as a sign that the gain is not quantum-mechanical in origin \citep{basilewitsch2025}. Removing entanglement from the medical-imaging layer above gave comparable and often slightly better results \citep{rubinos2026}. Table~\ref{tab:lit} summarizes these studies.
+
+\paragraph{A contrasting claim of resource efficiency.}
+Kashif et al.\ \citep{kashif2025} compared hybrid and classical networks by the resources they need to reach a fixed accuracy, on a synthetic three-class spiral dataset whose number of features grew from 10 to 110, with its noise growing alongside. For each feature count they searched for the classical multilayer perceptron (up to three ReLU layers of 2--10 units) and the hybrid (a dense layer to 3--5 qubits, a basic or strongly entangling circuit of depth 1--10, and a dense output layer) with the fewest floating-point operations (FLOPs) whose best-epoch training and validation accuracies, averaged over five runs, reached 90\%, and counted FLOPs with TensorFlow's profiler. The FLOPs and parameters of the hybrids with strongly entangling layers grew more slowly with the number of features than those of the classical networks, which the authors took as evidence of a computational advantage from the quantum layer. Their growth rate, however, divides the increase by the value at 110 features (53.1\% for the hybrid against 88.1--88.5\% for the classical networks), and the slower growth starts from a larger base: from their own figures, the hybrid needed 3.6--3.7 times the classical FLOPs at 10 features (1,589 against about 430--440) and slightly fewer at 110 features (3,389 against about 3,710--3,730). No entanglement-free circuit or classical layer with sinusoidal activations was tried in place of the quantum layer, although angle encoding followed by Pauli measurements produces trigonometric functions of the layer's inputs \citep{schuld2021}, which may by themselves suit the windings of a spiral. Finally, by our count a state-vector forward pass of their three-qubit, two-layer circuit takes 537 to 861 real FLOPs, and the backward pass at least as many again,\footnote{Counting 6 real operations per complex multiplication, 2 per complex addition and 2 per product of a complex number with a real or an imaginary one: three $R_X$ encoding gates, six general single-qubit gates and three $\langle Z\rangle$ expectation values applied to the 8-amplitude state (861), or the first layer applied to single-qubit states before the product state is formed (537). Building the gate matrices is not counted.} against the 840 they report for both passes together, so part of the simulation cost may be missing from their counts.
+
+
+%======================================================================
+\section{Methods}
+%======================================================================
+
+\subsection{Circuits}\label{sec:circuits}
+
+Table~\ref{tab:circuits} lists the circuits, and Fig.~\ref{fig:circuits} draws them from the gate lists used in every simulation, each of which we checked against PennyLane's circuit of the trained model (same gates on every qubit, in the same order, and the same readout). The five hand-designed circuits C0--C4 encode each input $x_q$ as an $R_Y(x_q)$ rotation on qubit $q$, apply a trainable $R_Y(w_q)\,R_Z(\theta_q)$ on every qubit, then a fixed pattern of CNOTs, and measure $\langle Y\rangle$ on every qubit. Because $R_Y(x)R_Y(w)=R_Y(x+w)$, the single-qubit part is identical in all five; they differ only in their CNOTs: none (C0), a ring (C1), a chain closed by $0{\to}4$ (C2), and a ``paired'' pattern in which every odd qubit is the target of both neighbours, closed by $4{\to}0$ (C3) or $0{\to}4$ (C4). Each circuit has 10 trainable parameters.
+
+PAR is our re-implementation of the circuit of HQNN-Parallel: $R_X$ angle embedding, three layers of general rotations $\mathrm{Rot}(\phi,\theta,\omega)=R_Z(\omega)R_Y(\theta)R_Z(\phi)$ on every qubit, each followed by a ring of CNOTs, and $\langle Y\rangle$ readout, with 45 parameters per circuit \citep{schuld2020}. We built it with PennyLane's \texttt{StronglyEntanglingLayers} template, whose CNOT ring has range 1, 2 and 3 in the three layers; Fig.~4 of Senokosov et al.\ draws a nearest-neighbour ring in every repetition. The gate and parameter counts are the same. We call the circuit as drawn PAR-NN and trained it in Experiment~1 beside PAR.
+
+QNV is our quanvolutional kernel: $R_Y(\pi x)$ encoding of the four pixel values of a $2\times2$ patch (pixels in $[0,1]$), one trainable $R_Y(w)$ per qubit, a CNOT chain $0{\to}1{\to}2{\to}3$, and $\langle Z\rangle$ on every qubit. This matches the description in the text of Senokosov et al.\ (four trainable single-qubit rotations and three CNOTs, $R_Y$ encoding scaled to $[0,\pi]$, $\langle Z\rangle$ readout) but not the gate arrangement drawn in their Fig.~7, which applies $R_X(w_1)$ and $R_X(w_2)$ to qubits 0 and 1, CNOTs $2{\to}3$, $0{\to}2$ and $0{\to}3$, and $R_Y(w_3)$, $R_Y(w_4)$ to qubits 0 and 3, and takes the pixels of the patch column by column. We call that kernel QNV-F7 and trained it in Experiment~2 beside QNV. For Experiment~2 we also used C0--C4 as four-qubit kernels (C0-4q to C4-4q), with $R_Y(\pi x)$ encoding and the same patterns on four qubits (four CNOTs for C1-4q to C4-4q), each with 8 trainable parameters.
+
+An audit found no parameter without effect on the outputs (gradients over 64 random inputs) and, at a random input, a Jacobian of the outputs with respect to the inputs of full rank (5, or 4 for QNV) for every circuit. Two of the circuits reduce to simple closed forms, which we checked against a direct state-vector simulation (maximum deviation $6\times10^{-16}$ over 200 random draws). C0 is a product circuit; each output depends on one input only,
+\begin{equation}
+\langle Y_q\rangle_{\mathrm{C0}} = \sin\theta_q\,\sin(x_q+w_q),
+\label{eq:c0}
+\end{equation}
+so C0 is a trainable element-wise sinusoid, which a classical computer evaluates at negligible cost. With $a_j=\pi x_j+w_j$, the CNOT chain of QNV gives products of cosines,
+\begin{equation}
+\langle Z_k\rangle_{\mathrm{QNV}} = \prod_{j=0}^{k}\cos a_j,\qquad k=0,\dots,3,
+\label{eq:qnv}
+\end{equation}
+since conjugating $Z_t$ by a CNOT with control $c$ gives $Z_cZ_t$ and leaves $Z_c$ unchanged.
+
+\begin{table}[!htbp]
+\centering
+\caption{Quantum circuits. C0--C4 and PAR act on five qubits (four per kernel in Experiment~2); QNV acts on four. PAR-NN and QNV-F7 are the circuits as drawn in Figs.~4 and~7 of Senokosov et al. Params, trainable parameters per circuit.}
+\label{tab:circuits}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tab_circuits.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_circuits.png}
+\caption{The quantum circuits. (a) C0--C4 share one single-qubit block: $R_Y(x_q)$ encoding (blue) and trainable $R_Y(w_q)$ and $R_Z(\theta_q)$ rotations (orange), followed by a pattern of CNOTs and $\langle Y\rangle$ readout; C0 has no CNOTs and runs the two $R_Y$ gates fused as $R_Y(x_q+w_q)$. (b) QNV, our kernel for HQNN-Quanv, on the four pixels of a $2\times2$ patch. (c) The CNOT patterns of C1--C4. (d) PAR, our HQNN-Parallel circuit: $R_X$ encoding and three strongly entangling layers, each a general rotation $\mathrm{Rot}(\phi,\theta,\omega)$ on every qubit followed by a ring of CNOTs of range 1, 2 or 3. (e) Data re-uploading, shown for C1-4q with two layers, each with its own trainable parameters.}
+\label{fig:circuits}
+\end{figure}
+
+\subsection{Experiment 1: HQNN-Parallel against a size-matched CNN}\label{sec:exp1methods}
+
+The network follows Senokosov et al.: two blocks of $5\times5$ convolution (16 and 32 channels, padding 2), batch normalization, ReLU and $2\times2$ max pooling; a dense layer from 1,568 to 20 features with batch normalization and ReLU; four parallel five-qubit circuits, each taking five of the 20 features as rotation angles; and a dense layer from 20 to 10 outputs. In the classical counterpart the circuits are replaced by a dense $20\times20$ layer with batch normalization and ReLU. The models have 45,014 (C0--C4), 45,154 (PAR and PAR-NN) and 45,434 (CNN) parameters; Senokosov et al.\ report 45,194 for their HQNN-Parallel, a difference of 40 that we could not resolve from their description.
+
+All models were trained on the 60,000 MNIST training images with pixel values in $[0,1]$ and no augmentation, with Adam \citep{kingma2014} (learning rate $10^{-3}$), batch size 64, cross-entropy loss and 10 epochs, for seeds 0, 1 and 2. Senokosov et al.\ do not report their optimizer, learning rate or batch size. Test accuracy on all 10,000 test images was recorded after every epoch. Our primary measure is the accuracy after epoch 10, fixed in advance; we also report the best epoch, as in the original table, which is chosen on the test set and is therefore optimistic.
+
+\paragraph{Medical MNIST and CIFAR-10.} To repeat the original paper's two other benchmarks, PAR, C0 and the CNN were trained in the same pipeline with the number of convolutional blocks it gives for each data set: two for Medical MNIST and three (16, 32 and 64 channels) for CIFAR-10. Medical MNIST \citep{medicalmnist2017} has 58,954 grayscale images of $64\times64$ pixels in six classes. As in the original, we used three identical channels, split the images 80/20 into 47,163 training and 11,791 test images (fixed seed), and applied random rotations of up to $10^\circ$ and horizontal flips to the training images, but kept the images at $64\times64$ instead of resizing them. CIFAR-10 \citep{krizhevsky2009} was used with its standard split of 50,000 training and 10,000 test images, normalized to $[-1,1]$, with random crops (4-pixel padding) and horizontal flips of the training images; the original does not describe its preprocessing. Training ran for 20 epochs on Medical MNIST, as in the original's Fig.~6a, and for 50 on CIFAR-10, a tenth of the 500 shown in its Fig.~6c, with three seeds per model and the optimizer settings above, and report the test accuracy after the last epoch. The models have 178,350 (PAR), 178,210 (C0) and 178,630 (CNN) parameters on Medical MNIST and 86,466, 86,326 and 86,746 on CIFAR-10. Senokosov et al.\ report 247,462 and 81,578 parameters for HQNN-Parallel on these data sets, counts that we could not reproduce from the architecture they describe.
+
+Training ran on a laptop with an NVIDIA RTX 5060 Laptop GPU (8 GB) under Windows, with PyTorch 2.12 (development build, CUDA 12.8), PennyLane 0.45.1 (\texttt{default.qubit}, backpropagation) and Python 3.11. A timing test placed each model family where one training step was fastest: hybrid models on the CPU (95.9\,ms per step, against 118.8\,ms with the classical layers on the GPU; running the circuits on the GPU failed with a device mismatch in this PennyLane version) and the CNN on the GPU (4.9\,ms against 13.6\,ms). PAR-NN and QNV-F7 were trained later, in a second session with the same code and package versions, in which the timing test put the classical layers of HQNN-Parallel on the GPU and its circuits on the CPU (63.3\,ms per step, against 64.7\,ms with everything on the CPU).
+
+\subsection{Experiment 2: quanvolution kernels}\label{sec:exp2methods}
+
+Following the original protocol, MNIST images were resized to $14\times14$ by bilinear interpolation, and 500 training and 100 test images were drawn at random (seed 0). We added 1,000 validation images from the rest of the training set and the full 10,000-image test set. A kernel is applied to $2\times2$ patches with stride 4, giving four channels of $4\times4$ outputs, which a dense layer maps to 10 classes. The quantum kernel is one circuit shared by all patches. The classical baselines use a $2\times2$ convolution with stride 4 and no bias, with one output channel (CNN1, 4 kernel parameters) or four (CNN4, 16); with no activation between the convolution and the dense layer, both are linear classifiers. The models have 654 (QNV and QNV-F7), 658 (C0-4q to C4-4q), 174 (CNN1) and 666 (CNN4) parameters.
+
+For each model, the Adam learning rate was chosen from $\{0.003, 0.01, 0.03\}$ by mean validation accuracy after 100 epochs over three separate seeds (100--102). Each model was then trained for 100 epochs with batch size 32 for seeds 0--9 and evaluated at epoch 20 (the original protocol) and epoch 100, on the 100 test images and on the full test set.
+
+\subsection{Noise and error analysis}\label{sec:noisemethods}
+
+\paragraph{Structure.} For each circuit we counted CNOTs, the minimum CNOT depth after scheduling commuting CNOTs in parallel, and the mean number of CNOTs in each output's backward light cone.
+
+\paragraph{Gate-level noise models.} Circuits were simulated layer by layer on PennyLane's density-matrix device (\texttt{default.mixed}); the noise-free version agreed with the training circuits to $10^{-15}$. In a sweep, a two-qubit depolarizing channel of probability $p_2\in\{0.001,0.003,0.01,0.03\}$ followed every CNOT and a single-qubit channel of probability $p_2/10$ followed every physical single-qubit gate ($R_Z$ was treated as an error-free virtual frame change). Two calibrated models used the median calibration of the IBM fake backends FakeSherbrooke and FakeTorino in qiskit-ibm-runtime 0.53.0: depolarizing probabilities converted from average gate errors $r$ ($3r/2$ for single-qubit and $4r/3$ for two-qubit gates), amplitude and phase damping from the median $T_1$ and $T_2$ over each layer's duration, and symmetric readout flips. For FakeSherbrooke, $r=2.36\times10^{-4}$ and $7.79\times10^{-3}$, readout error $1.98\times10^{-2}$, $T_1=278\,\mu$s, $T_2=170\,\mu$s and gate times of 56.9 and 533\,ns; for FakeTorino, $r=2.71\times10^{-4}$ and $4.19\times10^{-3}$, readout error $2.29\times10^{-2}$, $T_1=185\,\mu$s, $T_2=141\,\mu$s and gate times of 32 and 68\,ns. We call these models Sherbrooke-like and Torino-like.
+
+For each circuit and model we drew 200 random inputs (angles in $[0,\pi]$; pixel values in $[0,1]$ for QNV) and weights (uniform in $[0,2\pi]$) and compared the noisy expectation values $\tilde v$ with the noise-free ones $v$. The noise-to-signal ratio is $\mathrm{NSR}=\mathrm{RMS}(\tilde v-v)/\mathrm{RMS}(v)$ over all outputs and draws. The retention $\lambda$ is the least-squares slope of $\tilde v$ on $v$ for each output, averaged over outputs, and the uncorrectable NSR is the RMS residual after an affine fit of $\tilde v$ on $v$ for each output, divided by $\mathrm{RMS}(v)$.
+
+\paragraph{Transpiled circuits.} Each circuit was transpiled with Qiskit \citep{javadi2024} to FakeSherbrooke and FakeTorino at optimization level 3, keeping the best of 10 transpiler seeds (fewest two-qubit gates, then lowest two-qubit depth), and simulated with Qiskit Aer 0.18 and each backend's noise model (density matrix, $10^6$ shots, 40 random draws).
+
+\paragraph{Shots.} The number of shots for which shot noise alone equals 10\% of the signal is $N=\overline{(1-\tilde v^2)}\,/\,\bigl(0.1\,\mathrm{RMS}(\tilde v)\bigr)^2$, estimated from 100 random draws with and without the Sherbrooke-like noise.
+
+\paragraph{Trained classifiers.} In the seed-0 models of both experiments, every quantum layer was replaced by its noisy simulation (agreement with direct simulation to $3\times10^{-8}$), using exact noisy expectation values for every model and also 1,024 shots for the Sherbrooke-like model, and accuracy was measured on 2,000 test images.
+
+\paragraph{Repeat run.} The noise analysis was run twice on the laptop, the second time with the circuits as drawn and their trained models included. Between the two runs, the exact noise metrics agreed to within $5\times10^{-5}$, the accuracies of the trained classifiers exactly, and the NSRs at finite shots, which depend on random shot samples, to within 0.03; Tables~\ref{tab:noise}--\ref{tab:noiseacc} give the second run's values for the circuits as drawn.
+
+\subsection{Design-choice analysis}\label{sec:designmethods}
+
+To see how each design choice shapes what a quantum kernel computes, we built 14 variants of the four-qubit kernels with the same circuit code (Table~\ref{tab:design}), and analysed the kernel as drawn in Fig.~7 of the original paper (QNV-F7) in the same way. Seven change one choice of C1-4q: the entangling pattern (a CNOT chain, 3 CNOTs, or all-to-all, 6), the readout basis ($X$ or $Z$ instead of $Y$), the encoding ($R_X$ instead of $R_Y$), or the trainable block (a general rotation $\mathrm{Rot}$ on each qubit, 12 parameters, or $R_Y$ alone, 4). Seven use data re-uploading \citep{perezsalinas2020} (Fig.~\ref{fig:circuits}e): C0-4q, C1-4q and QNV with two or three layers, each re-encoding the pixels before its trainable rotations and CNOTs, and C1-4q with two layers but a single encoding, which separates the effect of depth from that of re-uploading. The five-qubit C0--C4 of HQNN-Parallel were given two and three re-uploading layers in the same way.
+
+A single-layer kernel prepares a product state, applies a network of CNOTs and measures one Pauli operator on each qubit. Because conjugation by a CNOT maps Pauli operators to Pauli operators, each readout operator is equivalent to a Pauli string acting before the CNOTs, and its expectation value is $\pm$ the product of one Bloch-vector component for each qubit in the string's support. We propagated every readout operator through the CNOTs, checked the resulting products against state-vector simulation on 50 random draws per circuit, and took the mean support size as the number of pixels that each output multiplies; for multi-layer kernels, we counted the pixels in each output's backward light cone instead. For every kernel we also recorded the largest Fourier frequency of the outputs in an encoding angle (discrete Fourier transform over one period of that angle at 64 points, with the other inputs and the weights at three random settings), the parameters with no effect on the outputs (zero gradient at 32 random inputs), the output RMS on 5,000 random draws, and the Sherbrooke-like NSR and the noise-free shots for 10\% precision on 200 and 100 draws as in Section~\ref{sec:noisemethods}. Random draws took pixel values in $[0,1]$ (angles in $[0,\pi]$) and weights in $[0,2\pi]$. Experiment~3 trained 13 of the 14 variants (Section~\ref{sec:exp3methods}); C1-4q-RY, whose outputs are identically zero, was left out. We related these quantities to the full-test accuracies of Experiments~2 and~3 by Spearman's rank correlation, with an exact permutation $p$-value for the five kernels of Experiment~2 that differ only in their CNOTs, and by least squares on the seed-level accuracies.
+
+\subsection{Experiment 3: the kernels trained with tuned settings}\label{sec:exp3methods}
+
+Experiment~3 trained the seven kernels of Experiment~2 and 13 of the variants above, with settings tuned for each, on the images of Experiment~2 ($14\times14$; 500 training, 1,000 validation and 100 test images and the full test set; Adam, batch size 32, 100 epochs). The angle scale $s$ sets the encoding $R_Y(s\,x)$ (or $R_X(s\,x)$) of a pixel $x\in[0,1]$; Experiment~2 used $s=\pi$. For QNV, QNV-F7, C0-4q and C1-4q we searched ten random settings, with the learning rate log-uniform in $[0.003,0.3]$ and $s$ uniform in $[\pi/4,2\pi]$, plus the setting of Experiment~2; for CNN1 and CNN4, ten learning rates in the same range plus theirs; and for the 16 other kernels, learning rates of 0.01, 0.03 and 0.1 at $s=\pi$. Where a kernel's best learning rate was the largest or smallest of its grid, the next value of the sequence 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1 beyond it was tried as well, until the best lay inside the values tried; one extra round (0.003 for two kernels, 0.3 for three) sufficed. The setting with the highest validation accuracy after epoch 100, for seed 100, was then trained for seeds 0--4 and evaluated at epochs 20 and 100 on the 100 test images and on the full test set. The 119 tuning and 110 test runs took about two CPU hours in six worker processes, each on one CPU thread of the laptop used for Experiment~1. To check that this set-up reproduces Experiment~2, we repeated the seed-0 runs of QNV, C0-4q and CNN4 at their Experiment~2 settings: their full-test accuracies differed from those of Experiment~2 by $-0.17$, $-1.45$ and $-0.48$\,pp, as floating-point rounding differs between the set-ups and 100 epochs amplify it, so Experiment~3 compares only runs made in its own set-up.
+
+For every trained kernel we also measured the output RMS, the Sherbrooke-like NSR and the shots needed for 10\% precision under that noise on 200 real $2\times2$ patches of the training images, with the trained weights of seed 0 and the tuned angle scale; 71\% of the pixels in these patches are zero. We computed the Spearman correlation of these three quantities, and of the pixels per output, the CNOTs in an output's light cone and the largest Fourier frequency, with the full-test accuracy across the 20 quantum kernels.
+
+\subsection{Statistics}
+We report means and standard deviations (SD) across seeds. Each comparison uses Welch's $t$-test \citep{welch1947}, with Holm's correction \citep{holm1979} within each experiment (seven comparisons in Experiment~1, every model against the CNN; eleven in Experiment~2). On Medical MNIST and CIFAR-10, PAR and C0 were compared with the CNN (two comparisons per data set). In Experiment~3, each kernel was compared with the tuned CNN4 (21 comparisons) and, as a separate family, with the kernel that it modifies (18 comparisons: C1-4q to C4-4q against C0-4q, QNV-F7 against QNV, and each variant against its base kernel); the six correlations of Section~\ref{sec:exp3methods} were corrected together. Comparisons outside these families are marked as post hoc and their $p$-values are not corrected.
+
+A difference that is not significant does not show that two models are equivalent, so we also tested equivalence with two one-sided Welch $t$-tests (TOST) \citep{lakens2017}. Each tests whether the difference of the mean accuracies lies beyond one end of a margin $\pm\delta$; rejecting both at $\alpha=0.05$ declares the models equivalent, which happens exactly when the 90\% confidence interval of the difference lies inside $\pm\delta$. We took the margins from the original report rather than from our data: $\delta=0.5$\,pp in Experiment~1, the advantage reported for HQNN-Parallel over its CNN (99.21 against 98.71\%), and $\delta=2$\,pp in Experiment~2, the largest standard deviation reported for the quanvolutional models. We also give the equivalence bound, the smallest margin at which TOST would declare equivalence, and apply Holm's correction to the TOST $p$-values within each experiment. In Experiment~1 the ten comparisons are PAR and PAR-NN against the CNN and against each other, and C0 against the CNN, PAR, PAR-NN and each of C1--C4; in Experiment~2 the seven are QNV, QNV-F7 and C0-4q against CNN4, QNV and QNV-F7 against CNN1, and C0-4q and QNV-F7 against QNV. On Medical MNIST and CIFAR-10 the three are PAR and C0 against the CNN and C0 against PAR, at the 0.5-pp margin of Experiment~1, and in Experiment~3 the 21 comparisons with CNN4 use the 2-pp margin of Experiment~2. As a yardstick, the binomial standard error $\sqrt{p(1-p)/n}$ of an accuracy is 0.089\,pp at 99.2\% on 10,000 images, 0.021\,pp at 99.95\% on 11,791 images, 0.39\,pp at 81.4\% and 0.44\,pp at 73.8\% on 10,000 images, and 4.7--4.8\,pp at 65--67\% on 100 images.
+
+%======================================================================
+\section{Results}
+%======================================================================
+
+\subsection{HQNN-Parallel matches, but does not beat, a size-matched CNN}\label{sec:exp1}
+
+All eight models reached 99.06--99.19\% after 10 epochs (Table~\ref{tab:exp1}, Fig.~\ref{fig:exp1}a). HQNN-Parallel (PAR) reached $99.19\pm0.03\%$ and the size-matched CNN $99.18\pm0.01\%$, a difference of $+0.007$\,pp (Holm $p=1.00$). At the best epoch, PAR reached $99.23\pm0.06\%$ and the CNN $99.21\pm0.03\%$: the 99.21\% reported for HQNN-Parallel is reproduced, by the hybrid and by the classical network of the same size.
+
+None of the five hand-designed circuits did better than the CNN; their differences ranged from $-0.127$ to $-0.067$\,pp. The only Holm-significant difference, C4 against the CNN ($-0.067$\,pp, $p=0.0010$), comes from two near-zero standard deviations over three seeds; it amounts to about seven of the 10,000 test images and is smaller than the test set's binomial standard error. The entanglement-free C0 ($99.08\pm0.04\%$) lies within the range of the entangled circuits C1--C4 (99.06--99.12\%). The circuit as drawn in the original Fig.~4, PAR-NN, reached $99.11\pm0.11\%$ (best epoch $99.19\pm0.02\%$), 0.080\,pp below PAR and 0.073\,pp below the CNN.
+
+Equivalence tests show what these small differences amount to (Table~\ref{tab:equiv}). The 90\% confidence interval of the difference between PAR and the CNN, $-0.050$ to $+0.064$\,pp, lies far inside the 0.5-pp advantage reported in the original paper: three seeds per model suffice to exclude any difference larger than 0.064\,pp (TOST, Holm $p=0.006$). PAR-NN was equivalent to PAR and to the CNN, with equivalence bounds of 0.260 and 0.264\,pp, so drawing the CNOT rings as nearest-neighbour did not change the accuracy either. C0 was equivalent to PAR within 0.173\,pp, although nominally 0.11\,pp lower (Welch $p=0.027$ before and $p=0.27$ after Holm's correction), and to PAR-NN and each of C1--C4 within 0.293\,pp. Removing the entangling gates therefore changed the mean accuracy of HQNN-Parallel by at most 0.11\,pp, and the confidence intervals exclude changes larger than 0.3\,pp.
+
+Single runs moved by up to 0.22\,pp (PAR) and 0.35\,pp (CNN) between consecutive epochs from epoch 5 onward (Fig.~\ref{fig:exp1}b), more than 30 times the difference between PAR and the CNN. A single run's best epoch therefore says little about which model is better. The hybrid models took 69--130\,s per epoch on the CPU and the CNN 8.8\,s on the GPU (7.9 to 14.7 times longer), a comparison that mixes hardware and model cost; PAR-NN, trained in the second session, took 152\,s.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 1: MNIST, full test set, three seeds per model. $\Delta$ is the difference in epoch-10 accuracy from the size-matched CNN; $p$ from Welch's $t$-test with Holm's correction over the seven comparisons. Hybrid models were trained on the CPU, the CNN on the GPU; PAR-NN was trained in a second session with its classical layers on the GPU, so its time per epoch is not comparable with the others.}
+\label{tab:exp1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_exp1.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_exp1_parallel.png}
+\caption{Experiment 1, MNIST. (a) Test accuracy on the 10,000 test images after epoch 10 for the five hand-designed circuits (C0--C4), the re-implemented HQNN-Parallel circuit (PAR), the circuit as drawn in the original Fig.~4 (PAR-NN) and the size-matched CNN; points are three seeds, bars their mean. Dashed and dotted lines: best-epoch accuracies reported by Senokosov et al.\ for HQNN-Parallel and for their 372,234-parameter CNN. (b) Test accuracy after every epoch for PAR and the CNN; thin lines are single seeds, thick lines the mean of three seeds; the dashed line marks the reported 99.21\%.}
+\label{fig:exp1}
+\end{figure}
+
+\subsection{The same holds on Medical MNIST and CIFAR-10}\label{sec:extra}
+
+On Medical MNIST, all three models were close to the ceiling after 20 epochs (Table~\ref{tab:exp1extra}): PAR reached $99.97\pm0.02\%$, C0 $99.98\pm0.02\%$ and the CNN $99.94\pm0.01\%$, against the 99.97 and 99.96\% reported. On average they misclassified 3.0, 2.7 and 7.0 of the 11,791 test images. The hybrid's lead over the CNN, 0.034\,pp, was not significant (Holm $p=0.10$), and the three models were equivalent within 0.07\,pp (Table~\ref{tab:equiv}). On CIFAR-10, after 50 epochs, PAR reached $81.36\pm0.33\%$, C0 $81.44\pm0.85\%$ and the CNN $81.02\pm0.32\%$. These accuracies are 1.4--1.6\,pp below the 82.78 and 82.64\% reported after 500 epochs, but the gap between the hybrid and the CNN, 0.34\,pp (Holm $p=0.54$), is close to the reported 0.14\,pp. Three seeds could not settle equivalence on CIFAR-10: the 90\% confidence intervals of the differences reached 0.90\,pp for PAR against the CNN and 1.74\,pp for C0 against the CNN, beyond the 0.5-pp margin. On both data sets the entanglement-free C0 did as well as PAR (a difference of 0.003\,pp on Medical MNIST, equivalent within 0.039\,pp, and 0.08\,pp on CIFAR-10), as on MNIST, in 47--60\% of its time per epoch.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~1 on the original paper's other two data sets: full test sets (11,791 Medical MNIST and 10,000 CIFAR-10 images), three seeds per model. $\Delta$ is the difference in last-epoch accuracy from the size-matched CNN; $p$ from Welch's $t$-test with Holm's correction over the two comparisons of each data set. The reported values of Senokosov et al.\ are single runs, after 20 epochs on Medical MNIST and 500 on CIFAR-10. Hybrid models ran on the CPU (in three CIFAR-10 runs with their classical layers on the GPU) and the CNN on the GPU, so the times per epoch compare set-ups as well as models.}
+\label{tab:exp1extra}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_exp1_extra.tex}
+\end{table}
+
+\subsection{No quantum kernel beats CNN4; the best kernel has no entanglement}\label{sec:exp2}
+
+The validation check chose a learning rate of 0.01 for CNN1, CNN4, QNV and QNV-F7, and 0.03, the largest value tried, for all four-qubit versions of C0--C4 (Table~\ref{tab:exp2}); Experiment~3 widened this search (Section~\ref{sec:exp3}). Under the original protocol (epoch 20, 100 test images), CNN4 reached $76.2\pm1.5\%$, QNV $62.4\pm3.0\%$ and CNN1 $58.9\pm1.4\%$, against the reported $66\pm2\%$, $67\pm1\%$ and $53\pm2\%$ (Fig.~\ref{fig:exp2}a). The order of QNV and CNN4 is reversed: CNN4 leads by 13.8\,pp. The kernel as drawn in the original Fig.~7, QNV-F7, reached $70.2\pm3.4\%$, close to the 67\% reported for HQNN-Quanv, but CNN4 still led it by 6.0\,pp.
+
+On the full test set after 100 epochs (Fig.~\ref{fig:exp2}b, Table~\ref{tab:exp2tests}), CNN4 reached $73.8\pm0.4\%$ and QNV $59.3\pm1.2\%$ ($-14.44$\,pp, Holm $p=2.5\times10^{-11}$), while QNV and CNN1 ($58.8\pm0.3\%$) did not differ ($+0.55$\,pp, $p=0.20$) and were equivalent within the 2-pp margin (90\% CI $-0.18$ to $+1.28$\,pp, TOST Holm $p=0.018$; Table~\ref{tab:equiv}). QNV-F7 did better: $67.2\pm0.4\%$, 7.81\,pp above QNV and 8.36\,pp above CNN1, but 6.63\,pp below CNN4 (90\% CI $-6.90$ to $-6.36$\,pp; all three Holm $p\le9.9\times10^{-9}$). The kernel as described in the original text thus performed like the four-parameter linear kernel, and the kernel as drawn in its figure between the two linear kernels; neither matched the 16-parameter one that HQNN-Quanv was reported to match. The best quantum kernel was C0-4q, which has no entangling gates: $71.3\pm0.7\%$, 11.90\,pp above QNV and 4.1\,pp above QNV-F7, but 2.54\,pp below CNN4 ($p=1.3\times10^{-7}$; 90\% CI $-2.96$ to $-2.11$\,pp, beyond the margin). Its entangled counterparts C1-4q to C4-4q were 7.36--9.98\,pp worse. By Eq.~\eqref{eq:c0}, C0-4q computes $\sin\theta_q\sin(\pi x_q+w_q)$ for each pixel; the circuits that mix pixels through CNOTs did worse, and the linear classifier CNN4 did better than all of them.
+
+The 100-image subset was both noisy and, for this draw, optimistic: at epoch 100 its means exceeded the full-test means for eight of the nine models (CNN4: 80.5\% against 73.8\%; equal for CNN1), and its standard deviations were larger for every model. With a binomial standard error of about 4.7\,pp, 100 test images cannot resolve the 1\,pp difference on which the original equivalence claim rests.
+
+Training accuracy also differed from the original report. At epoch 20, our QNV reached $64.8\pm1.6\%$ on its training images, against about 76.5\% read from Fig.~8a of Senokosov et al., while our CNN4 ($80.7\pm1.7\%$) and CNN1 ($62.8\pm1.2\%$) trained slightly better than theirs (about 78\% and 59\%). QNV-F7 reached $72.9\pm1.3\%$, much closer to the reported value: the kernel as drawn fits the training images better than the kernel as described, as the original report suggests.
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 2: $14\times14$ MNIST, 500 training images, ten seeds per model (mean $\pm$ SD). LR, learning rate chosen on validation images; Val.\ acc., mean validation accuracy at that rate over three separate seeds. The last column gives the values reported by Senokosov et al.\ for the 100-image protocol; their HQNN-Quanv value is listed beside both of our versions of its kernel.}
+\label{tab:exp2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_exp2.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment 2: comparisons on the full test set after epoch 100 (ten seeds per model; Welch's $t$-test, Holm's correction over the eleven comparisons).}
+\label{tab:exp2tests}
+\footnotesize
+\input{tab_exp2_tests.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Equivalence tests: two one-sided Welch $t$-tests (TOST). $\Delta$, difference of the mean accuracies; 90\% CI, its 90\% confidence interval (equivalence at $\alpha=0.05$ holds when it lies inside $\pm\delta$); Bound, the smallest margin at which TOST declares equivalence; $\delta$, the margin, taken from the original report; $p_{\mathrm{TOST}}$, with Holm's correction within each experiment. ``Different'': Welch's $t$-test significant after Holm's correction and the difference not within the margin.}
+\label{tab:equiv}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_equiv.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_exp2_quanv.png}
+\caption{Experiment 2, $14\times14$ MNIST with 500 training images; points are ten seeds per model and bars their means. (a) The original protocol: 100 test images after epoch 20; open diamonds are the means reported by Senokosov et al., the value for HQNN-Quanv shown beside both of our versions of its kernel. (b) The full 10,000-image test set after epoch 100. C0--C4 denote the four-qubit kernels C0-4q to C4-4q; QNV is the HQNN-Quanv kernel as described in the original text and QNV-F7 as drawn in its Fig.~7; CNN1 and CNN4 are linear $2\times2$ kernels with one and four output channels.}
+\label{fig:exp2}
+\end{figure}
+
+\subsection{Circuit structure sets the error, and shots set the cost}\label{sec:noise}
+
+Under depolarizing noise, the NSR of every circuit grew in proportion to the CNOT error probability (Fig.~\ref{fig:noise}a): NSR$/p_2$ stayed near 0.3 for C0, 2.3 for QNV, 3.5--3.9 for C3 and C4, 4.0--4.3 for C1 and C2, and 11.4--13.8 for PAR, slightly below proportional at the largest $p_2$ for PAR. The ranking follows the number of CNOTs in each output's light cone: none for C0, 2.25 on average for QNV, 3.0--3.2 for C3 and C4, 3.4--3.8 for C2 and C1, and 13.0 for PAR.
+
+Under the calibrated models (Table~\ref{tab:noise}, Fig.~\ref{fig:noise}b), the Sherbrooke-like NSR ranged from 0.041 (C0) to 0.233 (PAR) and the Torino-like NSR from 0.047 to 0.130. Relaxation alone gave NSRs from 0.0003 (C0) to 0.090 (PAR) on the Sherbrooke-like model, whose two-qubit gates last 533\,ns. Scheduling commuting CNOTs in parallel lowered the Sherbrooke-like NSR from 0.1000 to 0.0942 (C2), from 0.0923 to 0.0824 (C3) and from 0.0953 to 0.0844 (C4). After transpilation to the heavy-hex layouts, the five-CNOT circuits needed 9--11 native two-qubit gates, QNV's chain 3, and PAR 33, since its range-2 and range-3 rings are long-range on these layouts. In Qiskit Aer, the NSR on FakeSherbrooke ranged from 0.009 (C0) and 0.030 (QNV) to 0.434 (PAR), and on FakeTorino from 0.013 to 0.212. Across the four calibrated settings, PAR's NSR was 1.8--6.0 times that of the five-CNOT circuits.
+
+The circuits as drawn by Senokosov et al.\ (bottom rows of Tables~\ref{tab:noise} and~\ref{tab:shots}) behaved like the circuits that we trained. QNV-F7 came within 0.006 of QNV in all four calibrated settings and needs 345 shots per output for 10\% shot noise, against 321. PAR-NN has PAR's 15 CNOTs, but in a nearest-neighbour ring each CNOT's target is the next CNOT's control, so no two CNOTs of a ring can run at once and its minimum CNOT depth is 15, against 11. In both gate-level models it was noisier than PAR (Sherbrooke-like 0.276 against 0.233, Torino-like 0.142 against 0.130, and with relaxation alone 0.131 against 0.090), and its smaller signal (RMS 0.163 against 0.179) raises the shots for 10\% precision to 3,676, against 3,007. After transpilation it needed 41 native two-qubit gates on both devices, against 33, and it was noisier than PAR on FakeTorino (0.243 against 0.212) but less noisy on FakeSherbrooke (0.373 against 0.434). Its NSR was 2.0--5.2 times that of the five-CNOT circuits, and in every setting PAR and PAR-NN were the two noisiest circuits, so the CNOT pattern drawn in the original paper would not make HQNN-Parallel's circuit more robust.
+
+Most of the error was a contraction of the outputs towards zero rather than a distortion: under the Sherbrooke-like model the retention ranged from 0.73 (PAR-NN) and 0.77 (PAR) to 0.96 (C0), while the uncorrectable NSR was 0.026 for PAR, 0.021 for PAR-NN and at most 0.006 for the other circuits. Accordingly, with exact noisy expectation values, the accuracy of the trained classifiers changed by at most 0.05\,pp for HQNN-Parallel and at most 0.8\,pp for HQNN-Quanv, where losses were at most 0.10\,pp except for QNV-F7, which lost 0.35\,pp under the Sherbrooke-like model and 0.55\,pp at $p_2=0.03$ (Table~\ref{tab:noiseacc}).
+
+Finite shots were more costly. The number of shots for 10\% shot noise ranged from 307 (C0) and 321 (QNV) to 7,751 (C1) without noise, and from 342 to 9,540 with Sherbrooke-like noise (Table~\ref{tab:shots}). The cost follows the size of the signal: the outputs of C0 and QNV have an RMS of 0.50 and 0.49, those of the entangled C1--C4 0.11--0.17, which therefore need 10 to 25 times more shots than C0. With 1,024 shots and Sherbrooke-like noise, the HQNN-Parallel models changed by at most 0.15\,pp, but the low-signal kernels lost 5.20\,pp (C1-4q) and 2.95\,pp (C2-4q), against 0.75\,pp for QNV, 0.90\,pp for QNV-F7 and 0.35\,pp for C0-4q.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_noise.png}
+\caption{Noise analysis. (a) Noise-to-signal ratio (NSR) of each circuit's outputs under depolarizing noise of probability $p_2$ on every CNOT ($p_2/10$ on physical single-qubit gates); 200 random input and weight draws per point. (b) NSR under models calibrated to IBM FakeSherbrooke and FakeTorino. Filled markers: gate-level PennyLane density-matrix models built from median calibration data. Open markers: circuits transpiled to each device and simulated in Qiskit Aer with the backend noise model (40 draws, $10^6$ shots). Circuits are ordered by their Sherbrooke-like NSR.}
+\label{fig:noise}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Circuit structure and noise-to-signal ratio under calibrated noise. 2q gates, native two-qubit gates after transpilation (best of 10 transpiler seeds). The rows for the circuits as drawn by Senokosov et al.\ come from the second run of the analysis (Section~\ref{sec:noisemethods}), which reproduced every other row to within $5\times10^{-5}$.}
+\label{tab:noise}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{tab_noise.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Shot budget: shots per output for shot noise alone to reach 10\% of the signal RMS, and the NSR at 1,024 shots with Sherbrooke-like noise (100 random draws per circuit). The rows for the circuits as drawn by Senokosov et al.\ come from the second run of the analysis (Section~\ref{sec:noisemethods}), which reproduced the signal RMS and shot numbers of every other row exactly and their NSR at 1,024 shots, a random estimate, to within 0.03.}
+\label{tab:shots}
+\footnotesize
+\input{tab_shots.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Trained classifiers with noisy quantum layers: accuracy on 2,000 test images of the seed-0 model of each circuit, and its change in pp under each noise setting (negative is worse). ``Exact'' uses exact noisy expectation values. The rows for PAR-NN and QNV-F7, the circuits as drawn by Senokosov et al., come from the second run of the analysis, which reproduced every other row exactly.}
+\label{tab:noiseacc}
+\footnotesize
+\input{tab_noise_acc.tex}
+\end{table}
+
+\subsection{Design choices decide what the kernels compute: a circuit-level analysis}\label{sec:design}
+
+This section analyses circuits, not trained models: for the 21 four-qubit kernels of Table~\ref{tab:design} we derive what each design choice changes in the function a kernel computes, in its size, its noise and its shot cost, and we end with predictions that Experiment~3 tests by training the kernels (Section~\ref{sec:exp3}).
+
+\paragraph{Every single-layer kernel is a product of per-pixel sinusoids.} For all 18 single-layer circuits (the 13 single-layer kernels of Table~\ref{tab:design} other than QNV-F7, which is treated below, and the five-qubit C0--C4), the propagated readout operators reproduced the simulated outputs to within $10^{-15}$. Eqs.~\eqref{eq:c0} and~\eqref{eq:qnv} are the simplest cases. In C1-4q, for instance, the readout on qubit~3 is equivalent to $-Y_0Y_1Z_2Y_3$ before the CNOTs, so with $a_q=\pi x_q+w_q$ that output is
+\begin{equation}
+\langle Y_3\rangle_{\mathrm{C1\text{-}4q}} = -\sin\theta_0\,\sin\theta_1\,\sin\theta_3\;\sin a_0\,\sin a_1\,\cos a_2\,\sin a_3 ,
+\label{eq:c1}
+\end{equation}
+a product of four single-pixel factors. Each design choice acts on a different part of such a product (Table~\ref{tab:design}). The entangling pattern decides which pixels are multiplied: one per output in C0-4q, 3.0 to 3.75 on average in C1-4q to C4-4q, and 3.25 with a chain or all-to-all CNOTs. The readout basis decides which Bloch component each factor contributes, and can switch parameters off: with $X$ readout an output of C1-4q multiplies 2.25 pixels on average, while with $Z$ readout every factor is $\cos a_q$, the four $R_Z$ angles have no effect, and the kernel becomes a product of cosines like QNV. The encoding and the trainable block change the shape of each factor, not which pixels are multiplied. An $R_Y$-only block with $Y$ readout leaves every Bloch vector in the $xz$-plane, so all its outputs are identically zero.
+
+\paragraph{The kernel as drawn in the original paper.} QNV-F7 applies its last two trainable rotations after the CNOTs, so two of its readouts are equivalent to sums of two Pauli strings rather than one. With $A=\pi a$, $B=\pi b$, $C=\pi c$ and $D=\pi d$ for the pixels on qubits 0--3,
+\begin{equation}
+\begin{aligned}
+\langle Z_0\rangle &= \cos w_1\cos w_3\cos A-\sin w_3\sin A\sin C, &
+\langle Z_1\rangle &= \cos w_2\cos B,\\
+\langle Z_3\rangle &= \cos w_1\cos w_4\cos A\cos C\cos D-\sin w_4\sin D, &
+\langle Z_2\rangle &= \cos w_1\cos A\cos C,
+\end{aligned}
+\label{eq:qnvf7}
+\end{equation}
+which matched simulation to $7\times10^{-16}$. Its outputs depend on 2, 1, 2 and 3 pixels (2.0 on average, against 2.5 for QNV), two of them contain a single-pixel term, and qubit~1 is never entangled. Its output RMS (0.47 against 0.48), Sherbrooke-like NSR (0.068 against 0.065) and shot cost (345 against 321 shots) are close to QNV's (Table~\ref{tab:design}), yet in Experiment~2 it was 7.8\,pp more accurate (67.2 against 59.3\%).
+
+\begin{table}[!htbp]
+\centering
+\caption{Design choices of the four-qubit kernels and what they change. Params, trainable parameters; Dead, parameters with no effect on the outputs; Pixels/output, mean number of pixels multiplied in an output (for multi-layer kernels, the pixels in its light cone); Freq., largest Fourier frequency of the outputs in an encoding angle; RMS, output RMS on 5,000 random draws; NSR, noise-to-signal ratio under the Sherbrooke-like model (200 draws); Shots, shots for 10\% precision without noise (100 draws). All quantities are for random inputs and weights; Table~\ref{tab:exp3} gives the accuracy of every kernel after tuning, and Section~\ref{sec:exp3} the output size and noise on real image patches. C1-4q-RY, whose outputs are identically zero, was not trained.}
+\label{tab:design}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tab_design.tex}
+\end{table}
+
+\paragraph{Each pixel multiplied shrinks the output.} With independent random angles, the mean square of an output is the product of the mean squares of its factors: $1/4$ for an $X$ or $Y$ factor and $1/2$ for a $Z$ factor of an $R_Y$-encoded qubit. The output RMS therefore falls from 0.50 in C0-4q to 0.13 in C1-4q (the 5,000-draw estimates of all 12 single-layer kernels with non-zero output other than QNV-F7, whose outputs include sums, were within 1.4\% of this rule), and the shots needed for 10\% precision rise from 317 to 9,364. Kernels whose factors are $Z$ components need fewer: 321 for QNV and 589 for C1-4q with $Z$ readout.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_design_choices.png}
+\caption{Design choices and what they cost. (a) Full-test accuracy after epoch 100 in Experiment~2 against the mean number of pixels multiplied in each output, for the four-qubit kernels C0--C4, QNV and QNV-F7; points are ten seeds and bars their means; dashed and dotted lines are the means of the linear kernels CNN4 and CNN1. (b) Noise-to-signal ratio under the Sherbrooke-like model against the mean number of CNOTs in each output's light cone, for the 20 four-qubit kernels of Table~\ref{tab:design} with non-zero output (one layer, or two to three) and the 16 five-qubit circuits (C0--C4 with one to three re-uploading layers, and PAR), each on 200 random draws; the line is a least-squares fit to all 36 circuits ($r=0.98$).}
+\label{fig:design}
+\end{figure}
+
+\paragraph{Accuracy fell as outputs multiplied more pixels.} The kernels C0-4q to C4-4q differ only in their CNOTs, and their full-test accuracies in Experiment~2 fell in the order in which the number of pixels per output rose (Fig.~\ref{fig:design}a): 71.3\% at one pixel (C0-4q), then 63.9\%, 63.3\%, 61.4\% and 61.3\% at 3.0, 3.25, 3.5 and 3.75 pixels (C4-4q, C2-4q, C3-4q and C1-4q; Spearman $\rho=-1$, exact $p=0.017$). Among the four entangled kernels alone, accuracy fell by $3.9\pm0.9$\,pp per additional pixel (least squares on 40 seed-level accuracies, $p=1\times10^{-4}$), although C3-4q and C1-4q differed by only 0.1\,pp. QNV, at 2.5 pixels and 59.3\%, lies below this trend; it also differs from the others in having half as many parameters, no trainable amplitude and $Z$ readout. QNV-F7, which differs from them in more than its CNOTs, lies at 2.0 pixels and 67.2\%, between C0-4q and C4-4q. The output RMS fell in exactly the same order as accuracy ($\rho=1$) and the noise and shot cost rose in nearly the same order ($|\rho|=0.9$), so these five kernels cannot separate the effects of pixel count, output size and noise, and five circuits show a pattern rather than a law.
+
+\paragraph{Re-uploading adds frequencies; in entangled kernels it also adds noise.} Encoding the pixels in each of $L$ layers raised the largest Fourier frequency of the outputs in each encoding angle from 1 to $L$, as predicted for repeated Pauli encodings \citep{schuld2021}, whereas a second layer without re-encoding left it at 1. In C0-4q, which has no CNOTs, re-uploading kept each output a function of one pixel, now a trigonometric polynomial of degree 2 or 3, without adding noise (NSR 0.041 to 0.042) and with fewer shots needed (317 to 201). In C1-4q, the CNOTs of every layer joined every output's light cone (3.25, 7.25 and 11.25 CNOTs on average for one, two and three layers), each output came to depend on all four pixels, and the NSR rose from 0.094 to 0.170 and 0.224, with the retention falling from 0.90 to 0.78. C1-4q with two layers and a single encoding was almost as noisy as with re-uploading (NSR 0.167 against 0.170), so the noise comes with depth and the extra frequencies with re-uploading. A second layer also turns each output into a sum of products rather than a single product; the output RMS of C1-4q rose from 0.13 to 0.23, and the shots needed fell from 9,364 to 1,544. Across all 20 four-qubit kernels with non-zero output and the 16 five-qubit circuits, the Sherbrooke-like NSR rose linearly with the number of CNOTs in an output's light cone (Fig.~\ref{fig:design}b; Pearson $r=0.98$, 0.015 per CNOT). Three re-uploading layers give the five-qubit C1--C4 of HQNN-Parallel the same 15 CNOTs as PAR, and NSRs of 0.20 to 0.28 against PAR's 0.23, while the re-uploading C0 stays at 0.042.
+
+\paragraph{Predictions.} Across C0-4q to C4-4q, the number of pixels per output, the output size and the noise varied together ($|\rho|\ge0.9$), so these five kernels cannot tell which of them limits accuracy. Training the other kernels with tuned settings separates them, and the analysis above makes four predictions. (i)~If the number of pixels per output limits accuracy, Chain-4q and All-4q (3.25 pixels) should land near C2-4q (63.3\%), C1-4q-X (2.25 pixels) above C1-4q, and the two- and three-layer C1-4q kernels, whose outputs all depend on four pixels, no higher than C1-4q; if the output size limits it instead, those multi-layer kernels (RMS 0.23--0.24 against 0.13) should beat C1-4q. (ii)~C1-4q-Z, whose outputs are products of cosines with four parameters switched off, should do no better than QNV (59.3\%). (iii)~The encoding and the trainable block change the shape of each factor but not which pixels are multiplied, so C1-4q-RX and C1-4q-Rot should stay near C1-4q (61.3\%). (iv)~QNV-F7, with fewer pixels per output and single-pixel terms, should do better than QNV, as the higher training accuracy reported for it suggests (about 76.5\% against our 64.8\% at epoch 20). Experiment~2 confirmed~(iv) at its settings: QNV-F7 reached 67.2\% on the full test set against 59.3\% for QNV, and 72.9\% training accuracy at epoch 20 (Section~\ref{sec:exp2}). Section~\ref{sec:exp3} tests all four predictions with tuned settings.
+
+\subsection{Tuned kernels: no kernel beats CNN4, and depth matters more than entanglement}\label{sec:exp3}
+
+\begin{table}[!htbp]
+\centering
+\caption{Experiment~3: every kernel trained at its tuned setting, five seeds each, full test set after epoch 100 (mean $\pm$ SD). LR, learning rate; $s/\pi$, angle scale of the encoding over $\pi$ (searched for QNV, QNV-F7, C0-4q and C1-4q; $\pi$ for the other kernels). $\Delta$, difference of the mean accuracies; 90\% CI, its 90\% confidence interval; $p$, Welch's $t$-test with Holm's correction over the 21 comparisons with CNN4 and, separately, over the 18 comparisons with the kernel that each one changes (Base). Only C0-4q was equivalent to CNN4 within the 2-pp margin (TOST, Holm $p=6\times10^{-5}$).}
+\label{tab:exp3}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tab_exp3.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig5_exp3_tuned.png}
+\caption{Experiment~3: kernels trained at tuned settings, full test set after epoch 100. (a)~Accuracy of each kernel, grouped by the design factor it changes; points are seeds (five per kernel), black bars their means, open circles the Experiment~2 means (ten seeds, untuned settings), and the dashed and dotted lines the tuned CNN4 and CNN1. (b, c)~Mean accuracy ($\pm$ SD over seeds) of the 20 quantum kernels against the number of pixels multiplied per output (b) and the output RMS on 200 real training patches with the trained weights of seed 0 (c); $\rho$, Spearman rank correlation across the kernels, with uncorrected $p$ (Holm-corrected over six circuit metrics: 0.68 and 0.27). Colours and markers follow Fig.~\ref{fig:design}, each variant taking those of the kernel it changes.}
+\label{fig:exp3}
+\end{figure}
+
+\paragraph{What tuning changed.} The searches chose smaller angle scales for C0-4q ($s=0.65\pi$), QNV ($0.63\pi$) and QNV-F7 ($0.84\pi$) and, for QNV, a learning rate of 0.14, 14 times that of Experiment~2; they kept the Experiment~2 settings of C1-4q and CNN1 and gave CNN4 a smaller learning rate (0.0046 against 0.01; Table~\ref{tab:exp3}). After the extension of the grid, every other kernel's best learning rate, 0.01, 0.03 or 0.1, lay inside the values tried. On the full test set after 100 epochs, tuning raised QNV by 5.4\,pp, to $64.8\pm4.0\%$, and C0-4q by 2.8\,pp, to $74.0\pm0.2\%$ (Fig.~\ref{fig:exp3}a). QNV-F7, CNN4, CNN1 and C1-4q to C4-4q stayed within 0.7\,pp of their Experiment~2 means, which also shows that the two set-ups agree on average. At its tuned learning rate QNV varied more across seeds, from 59.0 to 69.2\%. Under the original protocol (epoch 20, 100 test images), the tuned QNV reached $62.4\pm3.7\%$, QNV-F7 $71.8\pm1.1\%$ and CNN4 $74.6\pm2.3\%$, and the training accuracy of QNV at epoch 20 rose from 64.8 to 68.2\%, still below the 76.5\% read from the original Fig.~8a.
+
+\paragraph{Against CNN4.} No quantum kernel was significantly more accurate than the tuned CNN4 (Table~\ref{tab:exp3}). C0-4q, the product circuit of Eq.~\eqref{eq:c0}, was 0.34\,pp more accurate (90\% CI $+0.07$ to $+0.62$\,pp; Holm $p=0.15$) and equivalent to CNN4 within the 2-pp margin (TOST, Holm $p=6\times10^{-5}$). Its two-layer re-uploading version was 0.72\,pp more accurate (Holm $p=0.53$; 90\% CI $-0.50$ to $+1.95$\,pp, not equivalent after correction), C1-4q with two layers trailed CNN4 by 1.44\,pp ($p=0.07$) and C0-4q-L3RU by 1.97\,pp ($p=0.53$). The other 16 kernels, QNV and QNV-F7 among them, were 6.2--13.0\,pp less accurate than CNN4 (Holm $p\le0.04$). QNV now beat CNN1, by 6.0\,pp (90\% CI 2.1 to 9.8\,pp; post hoc $p=0.03$), whereas in Experiment~2 the two were equivalent, and its gap to QNV-F7 shrank to 2.1\,pp (Holm $p=1.00$). Entangling C0-4q cost 10.1--12.1\,pp (C1-4q to C4-4q; Holm $p\le1.2\times10^{-3}$), more than in Experiment~2, because tuning helped C0-4q and not its entangled versions.
+
+\paragraph{The predictions of Section~\ref{sec:design}.} (i)~The CNOT pattern did not matter: Chain-4q and All-4q came within 0.08\,pp of C1-4q, with 90\% confidence intervals within $\pm1.83$\,pp, and 1.0\,pp below C2-4q, which has the same number of pixels per output (post hoc $p\ge0.31$). The $X$ readout, which lowers the pixels per output from 3.75 to 2.25, raised accuracy by 4.4\,pp (Holm $p=0.01$). The multi-layer C1-4q kernels, however, whose outputs all depend on four pixels, did better than C1-4q rather than worse: by 3.1\,pp with two re-uploading layers ($p=0.50$), 5.6\,pp with three ($p=2.4\times10^{-3}$) and 10.3\,pp with two layers and a single encoding ($p=7\times10^{-5}$). The number of pixels per output therefore does not limit accuracy by itself. Among kernels that differ only in their CNOTs, accuracy still fell as it rose, from 74.0\% at one pixel (C0-4q) to 61.9\% at 3.75 (C1-4q; $\rho=-1$, exact $p=0.017$), by $2.8\pm1.1$\,pp per pixel among the four entangled ones (least squares, $p=0.023$), but a second layer outweighed that loss. (ii)~C1-4q-Z, with four parameters switched off, was the least accurate of the 20 kernels ($60.7\pm2.4\%$), 4.1\,pp below the tuned QNV (90\% CI $-8.1$ to $-0.05$\,pp; post hoc $p=0.10$), as predicted. (iii)~Changing the encoding gate or the trainable block raised C1-4q by 2.7\,pp in both cases (C1-4q-RX and C1-4q-Rot; uncorrected $p=0.047$ and 0.073, Holm $p=0.50$ and 0.66): these choices may matter a little, but less than the readout or depth. (iv)~QNV-F7 still led QNV, but by 2.1\,pp and not significantly, as tuning raised QNV more.
+
+\paragraph{Depth, not re-uploading.} In C1-4q, two layers with a single encoding ($72.2\pm0.9\%$) beat the same two layers with re-uploading ($65.0\pm2.4\%$) and three re-uploading layers ($67.5\pm1.3\%$; post hoc $p=1.6\times10^{-3}$ and $2.2\times10^{-4}$), although re-uploading raises the Fourier frequencies of the outputs. In C0-4q and QNV, re-uploading changed accuracy by $-2.6$ to $+0.4$\,pp (Holm $p=1.00$).
+
+\paragraph{Circuit metrics on real patches.} With the trained weights and real MNIST patches, 71\% of whose pixels are zero, the outputs of the single-layer entangled kernels were 0.93 to 2.69 times as large as on random inputs (output RMS 0.15--0.61, against 0.13--0.37 in Table~\ref{tab:design}), so the random-input shot counts overstate the cost of most of them; the outputs of C0-4q and its re-uploading versions were 0.68 to 0.95 times as large. The NSR changed by at most 0.013. Across the 20 kernels, accuracy correlated with the output RMS on real patches (Spearman $\rho=0.45$, $p=0.045$) and with the shots needed ($\rho=-0.45$, $p=0.049$) more than with the pixels per output ($\rho=-0.25$, $p=0.29$; Fig.~\ref{fig:exp3}b,c), the CNOTs in the light cone ($\rho=-0.32$), the NSR ($\rho=-0.26$) or the largest Fourier frequency ($\rho=0.30$), but no correlation survived Holm's correction (all corrected $p\ge0.27$). Larger outputs went with higher accuracy, but no single circuit property predicted it.
+\FloatBarrier
+\subsection{Comparison with the original report}
+
+Table~\ref{tab:orig} sets our results beside those of Senokosov et al. The headline HQNN-Parallel accuracy is the best epoch of a single run (epoch 6 in their Fig.~5b; about 98.75\% at epoch 10), and their CNN baseline is both larger and weaker than the one we trained. In their Medical MNIST and CIFAR-10 experiments, where the CNNs have about the same number of parameters as the hybrids, the reported differences are 0.01 and 0.14\,pp, and ours were 0.03 and 0.34\,pp, neither significant. In their Table~1, the Medical MNIST row repeats the CIFAR-10 accuracies, and the CIFAR-10 row swaps the two models relative to the text. For HQNN-Quanv, the kernel as drawn in their Fig.~7 reproduced the reported accuracy under their protocol ($70.2\pm3.4\%$ against $67\pm1\%$) and came closer to their training accuracy, whereas the kernel as described in their text did not, with or without tuning ($62.4\pm3.0\%$ and $62.4\pm3.7\%$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison with Senokosov et al.\ \citep{senokosov2024}. Values marked $\approx$ were read from their figures.}
+\label{tab:orig}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}YY@{}}
+\toprule
+Quantity & Senokosov et al. & This study \\
+\midrule
+HQNN-Parallel, MNIST test accuracy & 99.21\% (best epoch of one run) & $99.23\pm0.06\%$ best epoch; $99.19\pm0.03\%$ at epoch 10 (3 seeds) \\
+CNN baseline, MNIST test accuracy & 98.71\% (372,234 parameters) & $99.21\pm0.03\%$ best epoch; $99.18\pm0.01\%$ at epoch 10 (45,434 parameters) \\
+Accuracy at epoch 10 & $\approx$98.75\% (HQNN), $\approx$98.56\% (CNN), Fig.~5b & 99.19\% (PAR), 99.18\% (CNN) \\
+Test loss & 0.0274 (HQNN), 0.0449 (CNN) & 0.0281 (PAR), 0.0297 (CNN), epoch 10 \\
+Parameters & 45,194 (HQNN), 372,234 (CNN) & 45,154 (PAR), 45,434 (CNN) \\
+HQNN-Quanv / CNN4 / CNN1, epoch 20, 100 test images & $67\pm1$ / $66\pm2$ / $53\pm2\%$ (10 models) & $62.4\pm3.0$ (QNV), $70.2\pm3.4$ (QNV-F7) / $76.2\pm1.5$ / $58.9\pm1.4\%$ (10 seeds) \\
+Training accuracy, epoch 20 & $\approx$76.5 / 78 / 59\%, Fig.~8a & $64.8\pm1.6$ (QNV), $72.9\pm1.3$ (QNV-F7) / $80.7\pm1.7$ / $62.8\pm1.2\%$ \\
+Same models, full test set, epoch 100 & -- & $59.3\pm1.2$ (QNV), $67.2\pm0.4$ (QNV-F7) / $73.8\pm0.4$ / $58.8\pm0.3\%$ \\
+The same, tuned learning rate and angle scale & -- & $64.8\pm4.0$ (QNV), $66.9\pm1.3$ (QNV-F7) / $73.7\pm0.3$ / $58.8\pm0.4\%$ (5 seeds) \\
+Medical MNIST, HQNN vs CNN & 99.97 vs 99.96\% (text; Table~1 lists 82.78 vs 82.64\%) & $99.97\pm0.02$ vs $99.94\pm0.01\%$, epoch 20 (3 seeds) \\
+CIFAR-10, HQNN vs CNN & 82.78 vs 82.64\% after $\approx$500 epochs, Fig.~6c (text; Table~1 reverses them) & $81.36\pm0.33$ vs $81.02\pm0.32\%$, epoch 50 (3 seeds) \\
+Parameters, Medical MNIST / CIFAR-10 & 247,462 / 81,578 (HQNN), 247,642 / 81,698 (CNN) & 178,350 / 86,466 (PAR), 178,630 / 86,746 (CNN) \\
+Optimizer, learning rate, batch & not reported & Adam; $10^{-3}$ (Exp.~1), tuned (Exp.~2 and 3); 64 / 32 \\
+Noise or hardware & none & depolarizing and calibrated models, transpiled Aer runs, shots \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+%======================================================================
+\section{Discussion}\label{sec:discussion}
+%======================================================================
+
+\paragraph{What the reproduction shows.} The HQNN-Parallel accuracy is real, but it is the accuracy of the classical backbone. Replacing the four circuits by a dense layer of 20 units, or by the entanglement-free C0, which computes the element-wise sinusoid of Eq.~\eqref{eq:c0}, gives the same accuracy: equivalent within 0.064\,pp for the dense layer and within 0.173\,pp for C0 (Table~\ref{tab:equiv}). Drawing the circuit's CNOT rings as the original figure does (PAR-NN) changed nothing either. The advantage in the original report came from a classical baseline eight times larger and 0.5\,pp weaker than a size-matched one, compared at single-run best epochs that fluctuate by more than the differences between models. On Medical MNIST and CIFAR-10, where the original comparisons were already size-matched and showed gaps of 0.01 and 0.14\,pp, our runs found gaps of 0.03 and 0.34\,pp, neither significant, and the entanglement-free C0 did as well as PAR.
+
+\paragraph{Quanvolution.} A linear classifier (CNN4) beat every quantum kernel in Experiment~2, and none of 20 kernels beat it when all were tuned in Experiment~3. The best kernel, C0-4q, is a product circuit computing a per-pixel sinusoid; once its angle scale was tuned it tied CNN4, and entangling it lowered accuracy by 7.4--10.0\,pp at the settings of Experiment~2 and by 10.1--12.1\,pp at tuned settings. Our QNV, which follows the original text and computes products of cosines (Eq.~\eqref{eq:qnv}), only tied the four-parameter linear CNN1 at the settings of Experiment~2; tuning raised it above CNN1 but left it 8.9\,pp below CNN4. The kernel drawn in the original Fig.~7 did better, as its closed form predicted: two of its four outputs contain a single-pixel term, and it reached 67.2\% on the full test set and $70.2\%$ under the original protocol, in line with the reported 67\%. The gap between the paper's text and its figure thus explains why our QNV fell short of the reported accuracy. It does not rescue the reported equivalence with CNN4: the kernel as drawn trailed CNN4 by 6.6\,pp on the full test set (6.8\,pp when both were tuned) and by 6.0\,pp under the original protocol, and the entanglement-free C0-4q was 4.1\,pp more accurate.
+
+\paragraph{Design choices.} The analysis of Section~\ref{sec:design} explains why entangling the kernels did not help. A single-layer kernel whose rotations all precede its CNOTs computes a product of per-pixel sinusoids, so its CNOTs do not create a new kind of feature: they decide how many pixels each output multiplies, and every extra factor shrinks the output, adds noise and raises the number of shots needed. The best kernel keeps every pixel separate, and the linear CNN4, which also keeps them separate and needs no shots, did better still. The readout basis acts in the same way and can silently disable parameters, as $Z$ readout did for half of those in C1-4q. Data re-uploading \citep{perezsalinas2020} raises the frequencies that each pixel can contribute \citep{schuld2021}, but in an entangled kernel it brings every layer's CNOTs into every output's light cone, so that a three-layer re-uploading circuit is about as noisy as PAR. Training the kernels with tuned settings (Section~\ref{sec:exp3}) showed which of these effects reach accuracy. The CNOT pattern did not matter, and a readout that multiplies fewer pixels helped. The number of pixels multiplied is not a limit in itself, however: a second layer, which makes every output depend on all four pixels but turns it into a sum of products, raised C1-4q by 10.3\,pp. Re-uploading added nothing beyond that depth, so the extra Fourier frequencies it brings did not help these kernels, and across all 20, accuracy tracked the size of the outputs more closely than any structural property, though not significantly after correction. Even so, the best kernels remained the entanglement-free ones, and none beat the linear CNN4.
+
+\paragraph{Agreement with published benchmarks.} The only other re-implementation of HQNN-Parallel that we know of, on fundus photographs, reached the same conclusion: averaged over six datasets, the hybrid's AUROC was 0.075 below that of a classical CNN with the same layers \citep{eslami2025}. Neither the original benchmark nor a medical-imaging one therefore shows an advantage for this architecture. More broadly, these findings match the pattern in Table~\ref{tab:lit}. Classical controls of the same size remove the apparent advantage of hybrid models \citep{maheshwari2026,rubinos2026,saad2026}; in particular, a non-learned linear control beating a small quantum CNN \citep{saad2026} parallels our linear CNN4, which no quantum kernel beat. Entanglement is not what makes hybrid models accurate \citep{bowles2024,basilewitsch2025,rubinos2026}, as our C0 circuits show: equivalent to the entangled circuits in Experiment~1 and better than all of them in Experiments~2 and~3. Quantum layers often act as fixed non-linear features: random quantum filters matched random classical ones \citep{henderson2020}, trained and frozen circuits performed alike \citep{chen2026}, and our best circuits reduce to simple closed forms. Finally, the extra cost of simulated quantum layers \citep{lyu2026}, 2 to 60 times longer training in the fundus study \citep{eslami2025}, appears here too, as 7.9 to 14.7 times longer epochs, though on different hardware. The grade of Unsupported given to the original evidence \citep{alamin2026} is consistent with what we observe once the missing controls are added. The one contrasting study we found, which reports slower growth of FLOPs and parameters for hybrids on synthetic spiral data \citep{kashif2025}, compares growth rates from a larger starting point and lacks the control that removed the apparent advantage here: an entanglement-free circuit, or an equivalent classical layer, in place of the quantum one.
+
+\paragraph{Noise and shots.} On hardware, the error of these circuits would be set by the number of two-qubit gates after routing: PAR, with 15 CNOTs whose rings become long-range on a heavy-hex layout, is the most fragile, and C0 the least. Drawing the rings as nearest-neighbour, as the original figure does, leaves the circuit about as fragile (PAR-NN), because a five-qubit ring does not fit a heavy-hex layout either: routing gave PAR-NN 41 native two-qubit gates. Classification proved robust to exact noisy expectation values, because the noise mostly scales the outputs down rather than distorting them. The practical cost lies in shots: the low-signal entangled kernels need thousands of shots per output for 10\% precision, and each image requires 16 kernel evaluations in HQNN-Quanv and four circuit evaluations in HQNN-Parallel. Shot estimates from random inputs can mislead in either direction. On our MNIST patches, with trained weights, the outputs of most entangled kernels were larger than on random inputs, up to 2.7 times, so the random-input estimates overstate their shot cost, whereas in another study, inputs concentrated in a narrow range made shot requirements much higher than random-input estimates suggested \citep{chen2026}.
+
+\paragraph{Recommendations.} Claims of parameter efficiency for hybrid classifiers should be tested against (i) a classical model of the same size trained in the same pipeline, (ii) with hyperparameters tuned for every model, (iii) over several seeds, reporting a pre-specified epoch or a validation-selected one rather than the best test epoch, (iv) on full test sets, (v) with an ablation or classical surrogate of the quantum layer, such as an entanglement-free circuit, and (vi) with finite shots and a realistic noise model.
+
+%======================================================================
+\section{Limitations}
+%======================================================================
+
+\begin{itemize}
+  \item Medical MNIST and CIFAR-10 were run with three seeds per model and with two departures from the original: the Medical MNIST images were kept at $64\times64$ instead of being resized, and CIFAR-10 was trained for 50 epochs instead of about 500, which left our CIFAR-10 accuracies 1.4--1.6\,pp below the reported ones. Medical MNIST is close to its ceiling, and on CIFAR-10 three seeds left the equivalence tests inconclusive. Experiments~2 and~3 used MNIST only.
+  \item Experiment~1 used three seeds per model. They suffice for the equivalence tests at the 0.5-pp margin, but not to resolve differences of a few hundredths of a percentage point, and MNIST accuracies near 99.2\% leave little room between models.
+  \item The original paper describes both circuits in two ways: HQNN-Parallel's as ``strongly entangling layers'' in its text (PAR) and with nearest-neighbour rings in its Fig.~4 (PAR-NN), and HQNN-Quanv's kernel one way in its text (QNV) and another in its Fig.~7 (QNV-F7). We trained all four, but we cannot tell which versions produced the published results; QNV-F7 matched the reported accuracy better than QNV.
+  \item PAR-NN and QNV-F7 were trained in a second session with the same code and versions but, for HQNN-Parallel, with the classical layers on the GPU, so their runs are not bit-for-bit comparable with the first session's. The four-qubit versions of C0--C4 have 8 parameters and four CNOTs, against 4 and three for QNV and QNV-F7.
+  \item Experiment~3 tuned each kernel on one validation seed with 3 to 11 settings, and searched the angle scale only for QNV, QNV-F7, C0-4q and C1-4q; the other kernels kept $s=\pi$. Five seeds per kernel resolve differences of about 3\,pp before correction for multiple comparisons, and only larger ones for the most variable kernels (QNV, SD 4.0\,pp). Experiment~3 ran in single-thread CPU workers, in which three repeated Experiment~2 runs differed from the originals by up to 1.45\,pp, so comparisons between Experiments~2 and~3 concern means, not individual runs.
+  \item The one-factor changes of Experiment~3 were made around C1-4q only, so interactions between design choices remain untested, and with 20 kernels the correlations between circuit metrics and accuracy are weak tests, none of which survived correction. The circuit metrics on real data used 200 training patches and the weights of one seed. The re-uploading versions of the five-qubit HQNN-Parallel circuits were analysed but not trained.
+  \item The original optimizer, learning rate and batch size are not reported, so ours may differ from theirs. Our HQNN-Parallel has 40 fewer parameters than reported.
+  \item All noise results come from simulation with median calibration data from two fake backends, not from runs on quantum hardware. The trained classifiers were evaluated with noise for one seed per model and 2,000 test images, and the Aer runs used 40 random draws per circuit.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+When HQNN-Parallel and HQNN-Quanv are compared with classical models of matched size, trained with tuned hyperparameters over several seeds and evaluated on full test sets, neither shows an advantage. HQNN-Parallel matches a size-matched CNN at about 99.2\% on MNIST, whether its CNOT rings are built as in PennyLane's template or as drawn in the original paper, and does not differ significantly from one on Medical MNIST or CIFAR-10 either. The original quanvolutional kernel trails a linear four-channel convolution on the full test set by 14.4\,pp as described in the original text and by 6.6\,pp as drawn in its figure, and by 8.9 and 6.8\,pp when learning rates and encoding scales are tuned. Removing the entangling gates did not hurt: the entanglement-free circuit was equivalent to PAR and to every entangled circuit in Experiment~1, its confidence intervals lying within 0.3\,pp of theirs, and beat its entangled counterparts C1-4q to C4-4q as a kernel by 7.4--10.0\,pp in Experiment~2 and by 10.1--12.1\,pp with tuned settings, when it tied the linear CNN4. The best quantum kernel computes a simple classical function. More generally, every single-layer kernel whose rotations all precede its CNOTs computes a product of per-pixel sinusoids in which the entangling gates only decide how many pixels are multiplied. Among such kernels, multiplying more pixels went with lower accuracy, smaller outputs and more noise. A second layer recovered part of the loss, whereas data re-uploading, which adds Fourier frequencies, did not, and in entangled kernels it brings as much noise as the deeper circuit of HQNN-Parallel. Under realistic noise the classifiers are robust to the noise in the expectation values but costly in measurement shots. These results add to a growing body of evidence that the accuracy of small hybrid classifiers comes from their classical components, and that claims of quantum parameter efficiency need size-matched classical controls before they can be accepted.
+
+\FloatBarrier
+\section*{Data and code availability}
+The LaTeX source of this paper, the per-run training logs and weights of every experiment, the data behind every table and figure and the scripts that regenerate them from those data are available at \url{https://github.com/prithwineelpaul/HQNN-parallel-and-Quanvolutional-Networks} (text, figures and data under CC BY 4.0, scripts under the MIT licence). The notebook used for all experiments is available at \url{https://github.com/prithwineelpaul/HQNN-parallel} under the MIT licence. The releases used for this paper are archived on Zenodo, \textit{DOI to be added at release}. % TODO: replace with the Zenodo DOIs of the two releases.
+
+\bibliographystyle{unsrtnat}
+\bibliography{hqnn_reproduction_refs}
+
+\end{document}

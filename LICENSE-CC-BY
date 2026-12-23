@@ -1,0 +1,14 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Prithwineel Paul
+
+Except where noted below, the contents of this repository (the text of the paper, its figures and tables, the
+data in data/ and the run records in raw/) are licensed under the Creative Commons Attribution 4.0 International
+licence. You may share and adapt them for any purpose, provided that you give appropriate credit, link to the
+licence and indicate whether you made changes.
+
+Summary of the licence: https://creativecommons.org/licenses/by/4.0/
+Full legal code:        https://creativecommons.org/licenses/by/4.0/legalcode
+
+The scripts in scripts/ and the file raw/hqcnn_results/exp3/worker.py are licensed under the MIT licence
+(see LICENSE).

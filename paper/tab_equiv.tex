@@ -1,0 +1,36 @@
+\begin{tabular}{@{}lrcrrrl@{}}
+\toprule
+Comparison & $\Delta$ (pp) & 90\% CI (pp) & Bound (pp) & $\delta$ (pp) & $p_{\mathrm{TOST}}$ & Verdict \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Experiment 1: MNIST, test accuracy after epoch 10, three seeds per model}} \\
+PAR $-$ CNN & $+0.007$ & [$-0.050$, $+0.064$] & 0.064 & 0.5 & 0.006 & equivalent \\
+PAR-NN $-$ CNN & $-0.073$ & [$-0.264$, $+0.118$] & 0.264 & 0.5 & 0.041 & equivalent \\
+PAR-NN $-$ PAR & $-0.080$ & [$-0.260$, $+0.100$] & 0.260 & 0.5 & 0.041 & equivalent \\
+C0 $-$ CNN & $-0.100$ & [$-0.167$, $-0.033$] & 0.167 & 0.5 & 0.010 & equivalent \\
+C0 $-$ PAR & $-0.107$ & [$-0.173$, $-0.041$] & 0.173 & 0.5 & 0.001 & equivalent \\
+C0 $-$ PAR-NN & $-0.027$ & [$-0.205$, $+0.151$] & 0.205 & 0.5 & 0.034 & equivalent \\
+C0 $-$ C1 & $-0.030$ & [$-0.293$, $+0.233$] & 0.293 & 0.5 & 0.041 & equivalent \\
+C0 $-$ C2 & $-0.027$ & [$-0.229$, $+0.176$] & 0.229 & 0.5 & 0.041 & equivalent \\
+C0 $-$ C3 & $+0.027$ & [$-0.198$, $+0.251$] & 0.251 & 0.5 & 0.041 & equivalent \\
+C0 $-$ C4 & $-0.033$ & [$-0.100$, $+0.034$] & 0.100 & 0.5 & 0.008 & equivalent \\
+\addlinespace
+\multicolumn{7}{@{}l}{\textit{Experiment 1: Medical MNIST, test accuracy after epoch 20, three seeds per model}} \\
+PAR $-$ CNN & $+0.034$ & [$-0.001$, $+0.069$] & 0.069 & 0.5 & $1.3\times10^{-5}$ & equivalent \\
+C0 $-$ CNN & $+0.037$ & [$+0.008$, $+0.065$] & 0.065 & 0.5 & $8.3\times10^{-6}$ & equivalent \\
+C0 $-$ PAR & $+0.003$ & [$-0.033$, $+0.039$] & 0.039 & 0.5 & $1.2\times10^{-5}$ & equivalent \\
+\addlinespace
+\multicolumn{7}{@{}l}{\textit{Experiment 1: CIFAR-10, test accuracy after epoch 50, three seeds per model}} \\
+PAR $-$ CNN & $+0.34$ & [$-0.22$, $+0.90$] & 0.90 & 0.5 & 0.73 & inconclusive \\
+C0 $-$ CNN & $+0.42$ & [$-0.91$, $+1.74$] & 1.74 & 0.5 & 0.73 & inconclusive \\
+C0 $-$ PAR & $+0.08$ & [$-1.25$, $+1.40$] & 1.40 & 0.5 & 0.73 & inconclusive \\
+\addlinespace
+\multicolumn{7}{@{}l}{\textit{Experiment 2: full test set after epoch 100, ten seeds per model}} \\
+QNV $-$ CNN4 & $-14.44$ & [$-15.18$, $-13.70$] & 15.18 & 2 & 1.00 & different \\
+QNV $-$ CNN1 & $+0.55$ & [$-0.18$, $+1.28$] & 1.28 & 2 & 0.018 & equivalent \\
+C0-4q $-$ CNN4 & $-2.54$ & [$-2.96$, $-2.11$] & 2.96 & 2 & 1.00 & different \\
+C0-4q $-$ QNV & $+11.90$ & [$+11.11$, $+12.70$] & 12.70 & 2 & 1.00 & different \\
+QNV-F7 $-$ CNN4 & $-6.63$ & [$-6.90$, $-6.36$] & 6.90 & 2 & 1.00 & different \\
+QNV-F7 $-$ CNN1 & $+8.36$ & [$+8.12$, $+8.60$] & 8.60 & 2 & 1.00 & different \\
+QNV-F7 $-$ QNV & $+7.81$ & [$+7.07$, $+8.55$] & 8.55 & 2 & 1.00 & different \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,113 @@
+model,circuit,noise,shots,p2,test_acc,acc_drop
+HQNN-Parallel,C0,noise-free,exact,0.0,0.9945,0.0
+HQNN-Parallel,C0,depolarizing p2=0.001,exact,0.001,0.9945,0.0
+HQNN-Parallel,C0,depolarizing p2=0.003,exact,0.003,0.9945,0.0
+HQNN-Parallel,C0,depolarizing p2=0.01,exact,0.01,0.9945,0.0
+HQNN-Parallel,C0,depolarizing p2=0.03,exact,0.03,0.9945,0.0
+HQNN-Parallel,C0,Sherbrooke-like,exact,0.010384128330679105,0.9945,0.0
+HQNN-Parallel,C0,Sherbrooke-like,1024,0.010384128330679105,0.995,-0.04999999999999449
+HQNN-Parallel,C0,Torino-like,exact,0.005586880412907298,0.9945,0.0
+HQNN-Parallel,C1,noise-free,exact,0.0,0.9935,0.0
+HQNN-Parallel,C1,depolarizing p2=0.001,exact,0.001,0.9935,0.0
+HQNN-Parallel,C1,depolarizing p2=0.003,exact,0.003,0.9935,0.0
+HQNN-Parallel,C1,depolarizing p2=0.01,exact,0.01,0.9935,0.0
+HQNN-Parallel,C1,depolarizing p2=0.03,exact,0.03,0.993,0.050000000000005596
+HQNN-Parallel,C1,Sherbrooke-like,exact,0.010384128330679105,0.993,0.050000000000005596
+HQNN-Parallel,C1,Sherbrooke-like,1024,0.010384128330679105,0.992,0.15000000000000568
+HQNN-Parallel,C1,Torino-like,exact,0.005586880412907298,0.993,0.050000000000005596
+HQNN-Parallel,C2,noise-free,exact,0.0,0.993,0.0
+HQNN-Parallel,C2,depolarizing p2=0.001,exact,0.001,0.993,0.0
+HQNN-Parallel,C2,depolarizing p2=0.003,exact,0.003,0.993,0.0
+HQNN-Parallel,C2,depolarizing p2=0.01,exact,0.01,0.993,0.0
+HQNN-Parallel,C2,depolarizing p2=0.03,exact,0.03,0.9925,0.04999999999999449
+HQNN-Parallel,C2,Sherbrooke-like,exact,0.010384128330679105,0.9925,0.04999999999999449
+HQNN-Parallel,C2,Sherbrooke-like,1024,0.010384128330679105,0.993,0.0
+HQNN-Parallel,C2,Torino-like,exact,0.005586880412907298,0.9925,0.04999999999999449
+HQNN-Parallel,C3,noise-free,exact,0.0,0.9945,0.0
+HQNN-Parallel,C3,depolarizing p2=0.001,exact,0.001,0.9945,0.0
+HQNN-Parallel,C3,depolarizing p2=0.003,exact,0.003,0.9945,0.0
+HQNN-Parallel,C3,depolarizing p2=0.01,exact,0.01,0.9945,0.0
+HQNN-Parallel,C3,depolarizing p2=0.03,exact,0.03,0.9945,0.0
+HQNN-Parallel,C3,Sherbrooke-like,exact,0.010384128330679105,0.9945,0.0
+HQNN-Parallel,C3,Sherbrooke-like,1024,0.010384128330679105,0.994,0.050000000000005596
+HQNN-Parallel,C3,Torino-like,exact,0.005586880412907298,0.9945,0.0
+HQNN-Parallel,C4,noise-free,exact,0.0,0.9935,0.0
+HQNN-Parallel,C4,depolarizing p2=0.001,exact,0.001,0.9935,0.0
+HQNN-Parallel,C4,depolarizing p2=0.003,exact,0.003,0.9935,0.0
+HQNN-Parallel,C4,depolarizing p2=0.01,exact,0.01,0.9935,0.0
+HQNN-Parallel,C4,depolarizing p2=0.03,exact,0.03,0.9935,0.0
+HQNN-Parallel,C4,Sherbrooke-like,exact,0.010384128330679105,0.9935,0.0
+HQNN-Parallel,C4,Sherbrooke-like,1024,0.010384128330679105,0.995,-0.14999999999999458
+HQNN-Parallel,C4,Torino-like,exact,0.005586880412907298,0.9935,0.0
+HQNN-Parallel,PAR,noise-free,exact,0.0,0.994,0.0
+HQNN-Parallel,PAR,depolarizing p2=0.001,exact,0.001,0.994,0.0
+HQNN-Parallel,PAR,depolarizing p2=0.003,exact,0.003,0.994,0.0
+HQNN-Parallel,PAR,depolarizing p2=0.01,exact,0.01,0.994,0.0
+HQNN-Parallel,PAR,depolarizing p2=0.03,exact,0.03,0.994,0.0
+HQNN-Parallel,PAR,Sherbrooke-like,exact,0.010384128330679105,0.994,0.0
+HQNN-Parallel,PAR,Sherbrooke-like,1024,0.010384128330679105,0.994,0.0
+HQNN-Parallel,PAR,Torino-like,exact,0.005586880412907298,0.994,0.0
+HQNN-Parallel,PAR-NN,noise-free,exact,0.0,0.993,0.0
+HQNN-Parallel,PAR-NN,depolarizing p2=0.001,exact,0.001,0.993,0.0
+HQNN-Parallel,PAR-NN,depolarizing p2=0.003,exact,0.003,0.993,0.0
+HQNN-Parallel,PAR-NN,depolarizing p2=0.01,exact,0.01,0.993,0.0
+HQNN-Parallel,PAR-NN,depolarizing p2=0.03,exact,0.03,0.9935,-0.050000000000005596
+HQNN-Parallel,PAR-NN,Sherbrooke-like,exact,0.010384128330679105,0.993,0.0
+HQNN-Parallel,PAR-NN,Sherbrooke-like,1024,0.010384128330679105,0.9935,-0.050000000000005596
+HQNN-Parallel,PAR-NN,Torino-like,exact,0.005586880412907298,0.993,0.0
+HQNN-Quanv,QNV,noise-free,exact,0.0,0.6295,0.0
+HQNN-Quanv,QNV,depolarizing p2=0.001,exact,0.001,0.6295,0.0
+HQNN-Quanv,QNV,depolarizing p2=0.003,exact,0.003,0.629,0.04999999999999449
+HQNN-Quanv,QNV,depolarizing p2=0.01,exact,0.01,0.63,-0.050000000000005596
+HQNN-Quanv,QNV,depolarizing p2=0.03,exact,0.03,0.629,0.04999999999999449
+HQNN-Quanv,QNV,Sherbrooke-like,exact,0.010384128330679105,0.6295,0.0
+HQNN-Quanv,QNV,Sherbrooke-like,1024,0.010384128330679105,0.622,0.7499999999999951
+HQNN-Quanv,QNV,Torino-like,exact,0.005586880412907298,0.6305,-0.10000000000000009
+HQNN-Quanv,QNV-F7,noise-free,exact,0.0,0.6975,0.0
+HQNN-Quanv,QNV-F7,depolarizing p2=0.001,exact,0.001,0.6965,0.10000000000000009
+HQNN-Quanv,QNV-F7,depolarizing p2=0.003,exact,0.003,0.6965,0.10000000000000009
+HQNN-Quanv,QNV-F7,depolarizing p2=0.01,exact,0.01,0.6955,0.20000000000000018
+HQNN-Quanv,QNV-F7,depolarizing p2=0.03,exact,0.03,0.692,0.550000000000006
+HQNN-Quanv,QNV-F7,Sherbrooke-like,exact,0.010384128330679105,0.694,0.35000000000000586
+HQNN-Quanv,QNV-F7,Sherbrooke-like,1024,0.010384128330679105,0.6885,0.9000000000000008
+HQNN-Quanv,QNV-F7,Torino-like,exact,0.005586880412907298,0.696,0.15000000000000568
+HQNN-Quanv,C0-4q,noise-free,exact,0.0,0.722,0.0
+HQNN-Quanv,C0-4q,depolarizing p2=0.001,exact,0.001,0.722,0.0
+HQNN-Quanv,C0-4q,depolarizing p2=0.003,exact,0.003,0.722,0.0
+HQNN-Quanv,C0-4q,depolarizing p2=0.01,exact,0.01,0.722,0.0
+HQNN-Quanv,C0-4q,depolarizing p2=0.03,exact,0.03,0.722,0.0
+HQNN-Quanv,C0-4q,Sherbrooke-like,exact,0.010384128330679105,0.722,0.0
+HQNN-Quanv,C0-4q,Sherbrooke-like,1024,0.010384128330679105,0.7185,0.34999999999999476
+HQNN-Quanv,C0-4q,Torino-like,exact,0.005586880412907298,0.722,0.0
+HQNN-Quanv,C1-4q,noise-free,exact,0.0,0.6295,0.0
+HQNN-Quanv,C1-4q,depolarizing p2=0.001,exact,0.001,0.6305,-0.10000000000000009
+HQNN-Quanv,C1-4q,depolarizing p2=0.003,exact,0.003,0.6305,-0.10000000000000009
+HQNN-Quanv,C1-4q,depolarizing p2=0.01,exact,0.01,0.6325,-0.30000000000000027
+HQNN-Quanv,C1-4q,depolarizing p2=0.03,exact,0.03,0.6375,-0.8000000000000007
+HQNN-Quanv,C1-4q,Sherbrooke-like,exact,0.010384128330679105,0.632,-0.2500000000000058
+HQNN-Quanv,C1-4q,Sherbrooke-like,1024,0.010384128330679105,0.5775,5.199999999999994
+HQNN-Quanv,C1-4q,Torino-like,exact,0.005586880412907298,0.6325,-0.30000000000000027
+HQNN-Quanv,C2-4q,noise-free,exact,0.0,0.6385,0.0
+HQNN-Quanv,C2-4q,depolarizing p2=0.001,exact,0.001,0.6385,0.0
+HQNN-Quanv,C2-4q,depolarizing p2=0.003,exact,0.003,0.64,-0.15000000000000568
+HQNN-Quanv,C2-4q,depolarizing p2=0.01,exact,0.01,0.6385,0.0
+HQNN-Quanv,C2-4q,depolarizing p2=0.03,exact,0.03,0.639,-0.050000000000005596
+HQNN-Quanv,C2-4q,Sherbrooke-like,exact,0.010384128330679105,0.6375,0.10000000000000009
+HQNN-Quanv,C2-4q,Sherbrooke-like,1024,0.010384128330679105,0.609,2.949999999999997
+HQNN-Quanv,C2-4q,Torino-like,exact,0.005586880412907298,0.639,-0.050000000000005596
+HQNN-Quanv,C3-4q,noise-free,exact,0.0,0.6015,0.0
+HQNN-Quanv,C3-4q,depolarizing p2=0.001,exact,0.001,0.6015,0.0
+HQNN-Quanv,C3-4q,depolarizing p2=0.003,exact,0.003,0.6015,0.0
+HQNN-Quanv,C3-4q,depolarizing p2=0.01,exact,0.01,0.601,0.050000000000005596
+HQNN-Quanv,C3-4q,depolarizing p2=0.03,exact,0.03,0.6025,-0.10000000000000009
+HQNN-Quanv,C3-4q,Sherbrooke-like,exact,0.010384128330679105,0.602,-0.04999999999999449
+HQNN-Quanv,C3-4q,Sherbrooke-like,1024,0.010384128330679105,0.607,-0.5499999999999949
+HQNN-Quanv,C3-4q,Torino-like,exact,0.005586880412907298,0.6015,0.0
+HQNN-Quanv,C4-4q,noise-free,exact,0.0,0.6235,0.0
+HQNN-Quanv,C4-4q,depolarizing p2=0.001,exact,0.001,0.624,-0.04999999999999449
+HQNN-Quanv,C4-4q,depolarizing p2=0.003,exact,0.003,0.624,-0.04999999999999449
+HQNN-Quanv,C4-4q,depolarizing p2=0.01,exact,0.01,0.6245,-0.10000000000000009
+HQNN-Quanv,C4-4q,depolarizing p2=0.03,exact,0.03,0.6235,0.0
+HQNN-Quanv,C4-4q,Sherbrooke-like,exact,0.010384128330679105,0.623,0.050000000000005596
+HQNN-Quanv,C4-4q,Sherbrooke-like,1024,0.010384128330679105,0.614,0.9500000000000064
+HQNN-Quanv,C4-4q,Torino-like,exact,0.005586880412907298,0.6235,0.0

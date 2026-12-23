@@ -1,0 +1,38 @@
+\begin{tabularx}{\textwidth}{@{}l Y r r r r r r r r@{}}
+\toprule
+Kernel & Design & Params & Dead & CNOTs & \makecell{Pixels/\\output} & Freq. & RMS & NSR & Shots \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Experiment 2 kernels}} \\
+C0-4q & no CNOTs & 8 & 0 & 0 & 1.00 & 1 & 0.50 & 0.041 & 317 \\
+C1-4q & ring & 8 & 0 & 4 & 3.75 & 1 & 0.13 & 0.094 & 9,364 \\
+C2-4q & chain closed by $0{\to}3$ & 8 & 0 & 4 & 3.25 & 1 & 0.18 & 0.091 & 4,050 \\
+C3-4q & paired, closed by $3{\to}0$ & 8 & 0 & 4 & 3.50 & 1 & 0.16 & 0.082 & 2,856 \\
+C4-4q & paired, closed by $0{\to}3$ & 8 & 0 & 4 & 3.00 & 1 & 0.20 & 0.082 & 1,984 \\
+QNV & $R_Y$ block, chain, $Z$ readout & 4 & 0 & 3 & 2.50 & 1 & 0.48 & 0.065 & 321 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\textit{As drawn by Senokosov et al.}} \\
+QNV-F7 & their Fig.~7 (Eq.~\eqref{eq:qnvf7}) & 4 & 0 & 3 & 2.00 & 1 & 0.47 & 0.068 & 345 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\textit{Entangling pattern}} \\
+Chain-4q & C1-4q, chain (3 CNOTs) & 8 & 0 & 3 & 3.25 & 1 & 0.19 & 0.074 & 2,490 \\
+All-4q & C1-4q, all-to-all (6 CNOTs) & 8 & 0 & 6 & 3.25 & 1 & 0.21 & 0.114 & 2,433 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\textit{Readout basis}} \\
+C1-4q-X & C1-4q, $X$ readout & 8 & 0 & 4 & 2.25 & 1 & 0.23 & 0.079 & 1,567 \\
+C1-4q-Z & C1-4q, $Z$ readout & 8 & 4 & 4 & 3.00 & 1 & 0.37 & 0.085 & 589 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\textit{Encoding and block}} \\
+C1-4q-RX & C1-4q, $R_X$ encoding & 8 & 0 & 4 & 3.75 & 1 & 0.13 & 0.091 & 5,027 \\
+C1-4q-Rot & C1-4q, Rot block & 12 & 0 & 4 & 3.75 & 1 & 0.14 & 0.093 & 5,023 \\
+C1-4q-RY & C1-4q, $R_Y$-only block & 4 & 4 & 4 & 3.75 & -- & 0 & -- & -- \\
+\addlinespace
+\multicolumn{10}{@{}l}{\textit{Depth and re-uploading}} \\
+C1-4q-L2 & C1-4q, 2 layers, encoded once & 16 & 0 & 8 & 4.00 & 1 & 0.23 & 0.167 & 1,770 \\
+C1-4q-L2RU & C1-4q, 2 layers, re-uploading & 16 & 0 & 8 & 4.00 & 2 & 0.23 & 0.170 & 1,544 \\
+C1-4q-L3RU & C1-4q, 3 layers, re-uploading & 24 & 0 & 12 & 4.00 & 3 & 0.24 & 0.224 & 1,651 \\
+C0-4q-L2RU & C0-4q, 2 layers, re-uploading & 16 & 0 & 0 & 1.00 & 2 & 0.56 & 0.042 & 227 \\
+C0-4q-L3RU & C0-4q, 3 layers, re-uploading & 24 & 0 & 0 & 1.00 & 3 & 0.57 & 0.042 & 201 \\
+QNV-L2RU & QNV, 2 layers, re-uploading & 8 & 0 & 6 & 3.25 & 2 & 0.45 & 0.102 & 341 \\
+QNV-L3RU & QNV, 3 layers, re-uploading & 12 & 0 & 9 & 3.75 & 3 & 0.41 & 0.139 & 481 \\
+\bottomrule
+\end{tabularx}

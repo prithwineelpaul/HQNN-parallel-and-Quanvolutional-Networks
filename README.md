@@ -1,4 +1,4 @@
-# HQNN-parallel-paper
+# HQNN-parallel and Quanvolutional Networks
 
 Source, data and run records of the paper
 
@@ -67,7 +67,7 @@ Every experiment ran in one pass of the notebook (version 2.1) of [HQNN-parallel
 
 ## Licences
 
-The text of the paper, its figures and tables, the data in `data/` and the run records in `raw/` are licensed under the Creative Commons Attribution 4.0 International licence ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `LICENSE`). The scripts in `scripts/` and the code file `raw/hqcnn_results/exp3/worker.py` are licensed under the MIT licence (see `LICENSE-MIT`).
+The text of the paper, its figures and tables, the data in `data/` and the run records in `raw/` are licensed under the Creative Commons Attribution 4.0 International licence ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `LICENSE-CC-BY`). The scripts in `scripts/` and the code file `raw/hqcnn_results/exp3/worker.py` are licensed under the MIT licence (see `LICENSE`).
 
 ## Citing
 

@@ -1,0 +1,21 @@
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & & & \multicolumn{2}{c}{PennyLane model} & \multicolumn{4}{c}{Transpiled, Qiskit Aer} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}
+ & & & & & \multicolumn{2}{c}{FakeSherbrooke} & \multicolumn{2}{c}{FakeTorino} \\
+\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Circuit & CNOTs & \makecell{Min.\ CNOT\\depth} & \makecell{Sherbrooke-\\like} & \makecell{Torino-\\like} & \makecell{2q\\gates} & NSR & \makecell{2q\\gates} & NSR \\
+\midrule
+C0 & 0 & 0 & 0.0408 & 0.0471 & 0 & 0.0091 & 0 & 0.0130 \\
+QNV & 3 & 3 & 0.0653 & 0.0583 & 3 & 0.0301 & 3 & 0.0367 \\
+C3 & 5 & 3 & 0.0824 & 0.0668 & 11 & 0.0814 & 11 & 0.0732 \\
+C4 & 5 & 3 & 0.0844 & 0.0678 & 9 & 0.0718 & 9 & 0.0514 \\
+C2 & 5 & 4 & 0.0942 & 0.0706 & 9 & 0.1008 & 9 & 0.0848 \\
+C1 & 5 & 5 & 0.0973 & 0.0710 & 9 & 0.0928 & 9 & 0.0889 \\
+PAR & 15 & 11 & 0.2330 & 0.1296 & 33 & 0.4341 & 33 & 0.2123 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{As drawn by Senokosov et al.}} \\
+QNV-F7 & 3 & 3 & 0.0677 & 0.0582 & 4 & 0.0334 & 4 & 0.0314 \\
+PAR-NN & 15 & 15 & 0.2764 & 0.1423 & 41 & 0.3733 & 41 & 0.2433 \\
+\bottomrule
+\end{tabular}

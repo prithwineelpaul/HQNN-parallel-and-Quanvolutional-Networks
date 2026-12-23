@@ -1,0 +1,103 @@
+{
+ "finished": "2026-12-23 12:50",
+ "hours": 4.94,
+ "smoke": false,
+ "dataset": "mnist",
+ "exp1_runs": 24,
+ "exp2_lr_runs": 81,
+ "exp2_runs": 90,
+ "exp3_test_runs": 110,
+ "other_datasets": {
+  "medmnist": 9,
+  "cifar10": 9
+ },
+ "qpu_rows": 0,
+ "platform": {
+  "python": "3.11.15",
+  "torch": "2.12.0.dev20260408+cu128",
+  "pennylane": "0.45.1",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "placement": {
+   "HQNN-Parallel": "GPU, PennyLane on CPU",
+   "HQNN-Quanv": "all CPU",
+   "CNNs": "all GPU"
+  }
+ },
+ "settings": {
+  "SEEDS_PAR": [
+   0,
+   1,
+   2
+  ],
+  "EPOCHS": 10,
+  "QUANV_EPOCHS": 100,
+  "QUANV_LRS": [
+   0.003,
+   0.01,
+   0.03
+  ],
+  "QUANV_SEEDS": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "QUANV_REPORT": [
+   20
+  ],
+  "EXTRA_DATASETS": {
+   "medmnist": {
+    "models": [
+     "PAR",
+     "C0",
+     "CNN"
+    ],
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "epochs": 20
+   },
+   "cifar10": {
+    "models": [
+     "PAR",
+     "C0",
+     "CNN"
+    ],
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "epochs": 50
+   }
+  },
+  "CIFAR_AUGMENT": true,
+  "EXP3_SEARCH": 10,
+  "EXP3_LR_GRID": [
+   0.01,
+   0.03,
+   0.1
+  ],
+  "EXP3_SEEDS": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "EXP3_EPOCHS": 100,
+  "EQUIV_MARGIN": {
+   "exp1": 0.5,
+   "exp2": 2.0,
+   "exp3": 2.0
+  }
+ }
+}

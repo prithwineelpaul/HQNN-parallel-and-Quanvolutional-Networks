@@ -1,0 +1,33 @@
+name: Check data and build the paper
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: The tables match the data
+        run: python scripts/make_tables.py --check
+      - name: The numbers in the text match the data
+        run: python scripts/check_numbers.py
+
+  build-paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: hqnn_reproduction_paper.tex
+          working_directory: paper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: paper/hqnn_reproduction_paper.pdf

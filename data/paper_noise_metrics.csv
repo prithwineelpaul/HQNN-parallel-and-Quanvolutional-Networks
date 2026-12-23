@@ -1,0 +1,225 @@
+metric,circuit,noise,value
+NSR,C0,depolarizing p2=0.001,0.0003
+NSR,C0,depolarizing p2=0.003,0.0008
+NSR,C0,depolarizing p2=0.01,0.0027
+NSR,C1,depolarizing p2=0.001,0.0043
+NSR,C1,depolarizing p2=0.003,0.0127
+NSR,C1,depolarizing p2=0.01,0.0418
+NSR,C2,depolarizing p2=0.001,0.0043
+NSR,C2,depolarizing p2=0.003,0.0128
+NSR,C2,depolarizing p2=0.01,0.0422
+NSR,C3,depolarizing p2=0.001,0.0037
+NSR,C3,depolarizing p2=0.003,0.011
+NSR,C3,depolarizing p2=0.01,0.0362
+NSR,C4,depolarizing p2=0.001,0.0039
+NSR,C4,depolarizing p2=0.003,0.0116
+NSR,C4,depolarizing p2=0.01,0.0381
+NSR,PAR,depolarizing p2=0.001,0.0138
+NSR,PAR,depolarizing p2=0.003,0.0409
+NSR,PAR,depolarizing p2=0.01,0.1302
+NSR,QNV,depolarizing p2=0.001,0.0023
+NSR,QNV,depolarizing p2=0.003,0.007
+NSR,QNV,depolarizing p2=0.01,0.023
+NSR,C0,depolarizing p2=0.03,0.008
+NSR,C0,Sherbrooke: relaxation only,0.0003
+NSR,C0,Sherbrooke-like,0.0408
+NSR,C1,depolarizing p2=0.03,0.1202
+NSR,C1,Sherbrooke: relaxation only,0.0269
+NSR,C1,Sherbrooke-like,0.0973
+NSR,C2,depolarizing p2=0.03,0.1213
+NSR,C2,Sherbrooke: relaxation only,0.0226
+NSR,C2,Sherbrooke-like,0.0942
+NSR,C3,depolarizing p2=0.03,0.1053
+NSR,C3,Sherbrooke: relaxation only,0.0143
+NSR,C3,Sherbrooke-like,0.0824
+NSR,C4,depolarizing p2=0.03,0.1105
+NSR,C4,Sherbrooke: relaxation only,0.0146
+NSR,C4,Sherbrooke-like,0.0844
+NSR,PAR,depolarizing p2=0.03,0.3432
+NSR,PAR,Sherbrooke: relaxation only,0.0904
+NSR,PAR,Sherbrooke-like,0.233
+NSR,QNV,depolarizing p2=0.03,0.0675
+NSR,QNV,Sherbrooke: relaxation only,0.0127
+NSR,QNV,Sherbrooke-like,0.0653
+NSR,C0,Torino-like,0.0471
+NSR,C0,"Sherbrooke-like, CNOTs as drawn",0.0408
+NSR,C1,Torino-like,0.071
+NSR,C1,"Sherbrooke-like, CNOTs as drawn",0.0973
+NSR,C2,Torino-like,0.0706
+NSR,C2,"Sherbrooke-like, CNOTs as drawn",0.1
+NSR,C3,Torino-like,0.0668
+NSR,C3,"Sherbrooke-like, CNOTs as drawn",0.0923
+NSR,C4,Torino-like,0.0678
+NSR,C4,"Sherbrooke-like, CNOTs as drawn",0.0953
+NSR,PAR,Torino-like,0.1296
+NSR,PAR,"Sherbrooke-like, CNOTs as drawn",0.233
+NSR,QNV,Torino-like,0.0583
+NSR,QNV,"Sherbrooke-like, CNOTs as drawn",0.0653
+retention,C0,depolarizing p2=0.001,0.9997
+retention,C0,depolarizing p2=0.003,0.9992
+retention,C0,depolarizing p2=0.01,0.9973
+retention,C1,depolarizing p2=0.001,0.9949
+retention,C1,depolarizing p2=0.003,0.9848
+retention,C1,depolarizing p2=0.01,0.9501
+retention,C2,depolarizing p2=0.001,0.9955
+retention,C2,depolarizing p2=0.003,0.9864
+retention,C2,depolarizing p2=0.01,0.9555
+retention,C3,depolarizing p2=0.001,0.996
+retention,C3,depolarizing p2=0.003,0.9881
+retention,C3,depolarizing p2=0.01,0.9608
+retention,C4,depolarizing p2=0.001,0.9958
+retention,C4,depolarizing p2=0.003,0.9875
+retention,C4,depolarizing p2=0.01,0.9589
+retention,PAR,depolarizing p2=0.001,0.9864
+retention,PAR,depolarizing p2=0.003,0.9596
+retention,PAR,depolarizing p2=0.01,0.8714
+retention,QNV,depolarizing p2=0.001,0.9971
+retention,QNV,depolarizing p2=0.003,0.9913
+retention,QNV,depolarizing p2=0.01,0.9712
+retention,C0,depolarizing p2=0.03,0.992
+retention,C0,Sherbrooke: relaxation only,0.9997
+retention,C0,Sherbrooke-like,0.9592
+retention,C1,depolarizing p2=0.03,0.8571
+retention,C1,Sherbrooke: relaxation only,0.9687
+retention,C1,Sherbrooke-like,0.8903
+retention,C2,depolarizing p2=0.03,0.872
+retention,C2,Sherbrooke: relaxation only,0.9764
+retention,C2,Sherbrooke-like,0.9016
+retention,C3,depolarizing p2=0.03,0.8862
+retention,C3,Sherbrooke: relaxation only,0.9847
+retention,C3,Sherbrooke-like,0.9134
+retention,C4,depolarizing p2=0.03,0.8809
+retention,C4,Sherbrooke: relaxation only,0.9843
+retention,C4,Sherbrooke-like,0.9112
+retention,PAR,depolarizing p2=0.03,0.6601
+retention,PAR,Sherbrooke: relaxation only,0.9124
+retention,PAR,Sherbrooke-like,0.7695
+retention,QNV,depolarizing p2=0.03,0.9158
+retention,QNV,Sherbrooke: relaxation only,0.9911
+retention,QNV,Sherbrooke-like,0.9277
+retention,C0,Torino-like,0.9529
+retention,C0,"Sherbrooke-like, CNOTs as drawn",0.9592
+retention,C1,Torino-like,0.923
+retention,C1,"Sherbrooke-like, CNOTs as drawn",0.8903
+retention,C2,Torino-like,0.927
+retention,C2,"Sherbrooke-like, CNOTs as drawn",0.896
+retention,C3,Torino-like,0.9312
+retention,C3,"Sherbrooke-like, CNOTs as drawn",0.9021
+retention,C4,Torino-like,0.9301
+retention,C4,"Sherbrooke-like, CNOTs as drawn",0.8989
+retention,PAR,Torino-like,0.8712
+retention,PAR,"Sherbrooke-like, CNOTs as drawn",0.7695
+retention,QNV,Torino-like,0.9373
+retention,QNV,"Sherbrooke-like, CNOTs as drawn",0.9277
+uncorrectable_NSR,C0,depolarizing p2=0.001,0.0
+uncorrectable_NSR,C0,depolarizing p2=0.003,0.0
+uncorrectable_NSR,C0,depolarizing p2=0.01,0.0
+uncorrectable_NSR,C1,depolarizing p2=0.001,0.0
+uncorrectable_NSR,C1,depolarizing p2=0.003,0.0
+uncorrectable_NSR,C1,depolarizing p2=0.01,0.0
+uncorrectable_NSR,C2,depolarizing p2=0.001,0.0
+uncorrectable_NSR,C2,depolarizing p2=0.003,0.0
+uncorrectable_NSR,C2,depolarizing p2=0.01,0.0
+uncorrectable_NSR,C3,depolarizing p2=0.001,0.0
+uncorrectable_NSR,C3,depolarizing p2=0.003,0.0
+uncorrectable_NSR,C3,depolarizing p2=0.01,0.0
+uncorrectable_NSR,C4,depolarizing p2=0.001,0.0
+uncorrectable_NSR,C4,depolarizing p2=0.003,0.0
+uncorrectable_NSR,C4,depolarizing p2=0.01,0.0
+uncorrectable_NSR,PAR,depolarizing p2=0.001,0.0016
+uncorrectable_NSR,PAR,depolarizing p2=0.003,0.0046
+uncorrectable_NSR,PAR,depolarizing p2=0.01,0.014
+uncorrectable_NSR,QNV,depolarizing p2=0.001,0.0
+uncorrectable_NSR,QNV,depolarizing p2=0.003,0.0
+uncorrectable_NSR,QNV,depolarizing p2=0.01,0.0
+uncorrectable_NSR,C0,depolarizing p2=0.03,0.0
+uncorrectable_NSR,C0,Sherbrooke: relaxation only,0.0
+uncorrectable_NSR,C0,Sherbrooke-like,0.0
+uncorrectable_NSR,C1,depolarizing p2=0.03,0.0
+uncorrectable_NSR,C1,Sherbrooke: relaxation only,0.0044
+uncorrectable_NSR,C1,Sherbrooke-like,0.004
+uncorrectable_NSR,C2,depolarizing p2=0.03,0.0
+uncorrectable_NSR,C2,Sherbrooke: relaxation only,0.0032
+uncorrectable_NSR,C2,Sherbrooke-like,0.003
+uncorrectable_NSR,C3,depolarizing p2=0.03,0.0
+uncorrectable_NSR,C3,Sherbrooke: relaxation only,0.0027
+uncorrectable_NSR,C3,Sherbrooke-like,0.0025
+uncorrectable_NSR,C4,depolarizing p2=0.03,0.0
+uncorrectable_NSR,C4,Sherbrooke: relaxation only,0.0026
+uncorrectable_NSR,C4,Sherbrooke-like,0.0025
+uncorrectable_NSR,PAR,depolarizing p2=0.03,0.0326
+uncorrectable_NSR,PAR,Sherbrooke: relaxation only,0.0192
+uncorrectable_NSR,PAR,Sherbrooke-like,0.0258
+uncorrectable_NSR,QNV,depolarizing p2=0.03,0.0
+uncorrectable_NSR,QNV,Sherbrooke: relaxation only,0.0022
+uncorrectable_NSR,QNV,Sherbrooke-like,0.0021
+uncorrectable_NSR,C0,Torino-like,0.0
+uncorrectable_NSR,C0,"Sherbrooke-like, CNOTs as drawn",0.0
+uncorrectable_NSR,C1,Torino-like,0.001
+uncorrectable_NSR,C1,"Sherbrooke-like, CNOTs as drawn",0.004
+uncorrectable_NSR,C2,Torino-like,0.0008
+uncorrectable_NSR,C2,"Sherbrooke-like, CNOTs as drawn",0.0033
+uncorrectable_NSR,C3,Torino-like,0.0007
+uncorrectable_NSR,C3,"Sherbrooke-like, CNOTs as drawn",0.005
+uncorrectable_NSR,C4,Torino-like,0.0007
+uncorrectable_NSR,C4,"Sherbrooke-like, CNOTs as drawn",0.0049
+uncorrectable_NSR,PAR,Torino-like,0.0101
+uncorrectable_NSR,PAR,"Sherbrooke-like, CNOTs as drawn",0.0258
+uncorrectable_NSR,QNV,Torino-like,0.0006
+uncorrectable_NSR,QNV,"Sherbrooke-like, CNOTs as drawn",0.0021
+state_fidelity,C0,depolarizing p2=0.001,0.9997
+state_fidelity,C0,depolarizing p2=0.003,0.999
+state_fidelity,C0,depolarizing p2=0.01,0.9967
+state_fidelity,C1,depolarizing p2=0.001,0.9953
+state_fidelity,C1,depolarizing p2=0.003,0.9859
+state_fidelity,C1,depolarizing p2=0.01,0.9537
+state_fidelity,C2,depolarizing p2=0.001,0.9953
+state_fidelity,C2,depolarizing p2=0.003,0.986
+state_fidelity,C2,depolarizing p2=0.01,0.9541
+state_fidelity,C3,depolarizing p2=0.001,0.9954
+state_fidelity,C3,depolarizing p2=0.003,0.9862
+state_fidelity,C3,depolarizing p2=0.01,0.9547
+state_fidelity,C4,depolarizing p2=0.001,0.9954
+state_fidelity,C4,depolarizing p2=0.003,0.9862
+state_fidelity,C4,depolarizing p2=0.01,0.9547
+state_fidelity,PAR,depolarizing p2=0.001,0.9853
+state_fidelity,PAR,depolarizing p2=0.003,0.9566
+state_fidelity,PAR,depolarizing p2=0.01,0.8623
+state_fidelity,QNV,depolarizing p2=0.001,0.9971
+state_fidelity,QNV,depolarizing p2=0.003,0.9914
+state_fidelity,QNV,depolarizing p2=0.01,0.9717
+state_fidelity,C0,depolarizing p2=0.03,0.99
+state_fidelity,C0,Sherbrooke: relaxation only,0.9993
+state_fidelity,C0,Sherbrooke-like,0.9981
+state_fidelity,C1,depolarizing p2=0.03,0.867
+state_fidelity,C1,Sherbrooke: relaxation only,0.9583
+state_fidelity,C1,Sherbrooke-like,0.9167
+state_fidelity,C2,depolarizing p2=0.03,0.868
+state_fidelity,C2,Sherbrooke: relaxation only,0.9667
+state_fidelity,C2,Sherbrooke-like,0.925
+state_fidelity,C3,depolarizing p2=0.03,0.8696
+state_fidelity,C3,Sherbrooke: relaxation only,0.975
+state_fidelity,C3,Sherbrooke-like,0.9335
+state_fidelity,C4,depolarizing p2=0.03,0.8696
+state_fidelity,C4,Sherbrooke: relaxation only,0.9749
+state_fidelity,C4,Sherbrooke-like,0.9334
+state_fidelity,PAR,depolarizing p2=0.03,0.6409
+state_fidelity,PAR,Sherbrooke: relaxation only,0.8998
+state_fidelity,PAR,Sherbrooke-like,0.7808
+state_fidelity,QNV,depolarizing p2=0.03,0.9172
+state_fidelity,QNV,Sherbrooke: relaxation only,0.9812
+state_fidelity,QNV,Sherbrooke-like,0.956
+state_fidelity,C0,Torino-like,0.9981
+state_fidelity,C0,"Sherbrooke-like, CNOTs as drawn",0.9981
+state_fidelity,C1,Torino-like,0.9673
+state_fidelity,C1,"Sherbrooke-like, CNOTs as drawn",0.9167
+state_fidelity,C2,Torino-like,0.9689
+state_fidelity,C2,"Sherbrooke-like, CNOTs as drawn",0.9172
+state_fidelity,C3,Torino-like,0.9705
+state_fidelity,C3,"Sherbrooke-like, CNOTs as drawn",0.9199
+state_fidelity,C4,Torino-like,0.9705
+state_fidelity,C4,"Sherbrooke-like, CNOTs as drawn",0.9198
+state_fidelity,PAR,Torino-like,0.9054
+state_fidelity,PAR,"Sherbrooke-like, CNOTs as drawn",0.7808
+state_fidelity,QNV,Torino-like,0.9812
+state_fidelity,QNV,"Sherbrooke-like, CNOTs as drawn",0.956

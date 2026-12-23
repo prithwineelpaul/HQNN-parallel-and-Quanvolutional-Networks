@@ -1,0 +1,22 @@
+kernel,name_in_paper,group,change,params,dead_params,cnots,layers,reupload,pixels_per_output,cnots_in_lightcone,max_freq,signal_rms,nsr_sherbrooke,retention,shots_for_10pct,rms_draws
+C0-4q,C0-4q,Experiment 2 kernels,no CNOTs,8,0,0,1,False,1.0,0.0,1.0,0.5024632479953266,0.0408274980495842,0.9591725019504158,317.0,5000
+C1-4q,C1-4q,Experiment 2 kernels,ring,8,0,4,1,False,3.75,3.25,1.0,0.1317459056017157,0.093816005378785,0.9027332603804192,9364.0,5000
+C2-4q,C2-4q,Experiment 2 kernels,chain closed by $0{\to}3$,8,0,4,1,False,3.25,3.0,1.0,0.1762691804284547,0.0911480833516436,0.9119745894720708,4050.0,5000
+C3-4q,C3-4q,Experiment 2 kernels,"paired, closed by $3{\to}0$",8,0,4,1,False,3.5,3.0,1.0,0.1582481209725036,0.082106286876202,0.9172717307965595,2856.0,5000
+C4-4q,C4-4q,Experiment 2 kernels,"paired, closed by $0{\to}3$",8,0,4,1,False,3.0,3.0,1.0,0.1951091574195254,0.0816634859885615,0.9180087107526862,1984.0,5000
+QNV,QNV,Experiment 2 kernels,"$R_Y$ block, chain, $Z$ readout",4,0,3,1,False,2.5,2.25,1.0,0.4779826072217225,0.0653736686705488,0.9276341468974284,321.0,5000
+QNV-F7,QNV-F7,As drawn by Senokosov et al.,their Fig.~7 (Eq.~\eqref{eq:qnvf7}),4,0,3,1,False,2.0,2.0,1.0,0.4745526498000836,0.0677314805709753,0.9338221646797068,345.0,100
+chain-4q,Chain-4q,Entangling pattern,"C1-4q, chain (3 CNOTs)",8,0,3,1,False,3.25,2.25,1.0,0.1870596755828368,0.073676582544106,0.920214649128094,2490.0,5000
+all2all-4q,All-4q,Entangling pattern,"C1-4q, all-to-all (6 CNOTs)",8,0,6,1,False,3.25,4.75,1.0,0.2055004478634026,0.1144125158021721,0.8878572850984697,2433.0,5000
+C1-4q-Xro,C1-4q-X,Readout basis,"C1-4q, $X$ readout",8,0,4,1,False,2.25,2.25,1.0,0.2260766351457643,0.0793283901516207,0.9184434202885526,1567.0,5000
+C1-4q-Zro,C1-4q-Z,Readout basis,"C1-4q, $Z$ readout",8,4,4,1,False,3.0,3.25,1.0,0.3691378486313527,0.0850445959520866,0.9126461597002096,589.0,5000
+C1-4q-RX,C1-4q-RX,Encoding and block,"C1-4q, $R_X$ encoding",8,0,4,1,False,3.75,3.25,1.0,0.1300137454701872,0.0913957286869275,0.9028518468430567,5027.0,5000
+C1-4q-Rot,C1-4q-Rot,Encoding and block,"C1-4q, Rot block",12,0,4,1,False,3.75,3.25,1.0,0.1381712671679454,0.0933987997809505,0.9030600287280744,5023.0,5000
+RYonly-ring-Y,C1-4q-RY,Encoding and block,"C1-4q, $R_Y$-only block",4,4,4,1,False,3.75,3.25,,0.0,,,,5000
+C1-4q-L2,C1-4q-L2,Depth and re-uploading,"C1-4q, 2 layers, encoded once",16,0,8,2,False,4.0,7.25,1.0,0.2349123606026158,0.1670564328551585,0.8353424983797079,1770.0,5000
+C1-4q-L2RU,C1-4q-L2RU,Depth and re-uploading,"C1-4q, 2 layers, re-uploading",16,0,8,2,True,4.0,7.25,2.0,0.2304112764202857,0.1697735111825766,0.8327463841167262,1544.0,5000
+C1-4q-L3RU,C1-4q-L3RU,Depth and re-uploading,"C1-4q, 3 layers, re-uploading",24,0,12,3,True,4.0,11.25,3.0,0.2391355835746217,0.2238467537098454,0.7773438363726162,1651.0,5000
+C0-4q-L2RU,C0-4q-L2RU,Depth and re-uploading,"C0-4q, 2 layers, re-uploading",16,0,0,2,True,1.0,0.0,2.0,0.5574168534815469,0.0415568273769362,0.958443815276565,227.0,5000
+C0-4q-L3RU,C0-4q-L3RU,Depth and re-uploading,"C0-4q, 3 layers, re-uploading",24,0,0,3,True,1.0,0.0,3.0,0.572966379452233,0.0422773622134062,0.9577222539404772,201.0,5000
+QNV-L2RU,QNV-L2RU,Depth and re-uploading,"QNV, 2 layers, re-uploading",8,0,6,2,True,3.25,4.5,2.0,0.4499879058886722,0.1018151218811043,0.8886153075023072,341.0,5000
+QNV-L3RU,QNV-L3RU,Depth and re-uploading,"QNV, 3 layers, re-uploading",12,0,9,3,True,3.75,7.25,3.0,0.4084965225711702,0.139362875023691,0.8504166816075507,481.0,5000

@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrcccrrr@{}}
+\toprule
+Model & Params & \makecell{Test acc., last epoch\\(\%, mean $\pm$ SD)} & \makecell{Best-epoch acc.\\(\%, mean)} & \makecell{Senokosov\\et al.\ (\%)} & \makecell{$\Delta$ vs CNN\\(pp)} & \makecell{$p$\\(Holm)} & \makecell{s per\\epoch} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Medical MNIST, 20 epochs}} \\
+PAR & 178,350 & 99.97 $\pm$ 0.02 & 99.99 & 99.97 & +0.034 & 0.10 & 150.2 \\
+C0 & 178,210 & 99.98 $\pm$ 0.02 & 99.99 & -- & +0.037 & 0.10 & 90.3 \\
+CNN & 178,630 & 99.94 $\pm$ 0.01 & 99.99 & 99.96 & -- & -- & 14.6 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\textit{CIFAR-10, 50 epochs}} \\
+PAR & 86,466 & 81.36 $\pm$ 0.33 & 81.56 & 82.78 & +0.34 & 0.54 & 143.8 \\
+C0 & 86,326 & 81.44 $\pm$ 0.85 & 81.96 & -- & +0.42 & 0.54 & 67.9 \\
+CNN & 86,746 & 81.02 $\pm$ 0.32 & 81.41 & 82.64 & -- & -- & 18.4 \\
+\bottomrule
+\end{tabular}

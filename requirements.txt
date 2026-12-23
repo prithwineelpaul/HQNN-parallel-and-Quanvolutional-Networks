@@ -1,0 +1,6 @@
+# The versions with which scripts/make_figures.py reproduces the paper's figures byte for byte (Python 3.13).
+# Other recent versions give the same tables and number checks.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+matplotlib==3.11.2

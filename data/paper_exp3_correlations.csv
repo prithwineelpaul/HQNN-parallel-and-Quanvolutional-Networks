@@ -1,0 +1,10 @@
+metric,spearman_rho,p,n_kernels,p_holm,inputs
+pixels_per_output,-0.2464038637750738,0.2949819807024457,20,0.6820826892586468,"200 real training patches, trained seed-0 weights"
+rms_real,0.4526315789473684,0.0450756887830483,20,0.2704541326982898,"200 real training patches, trained seed-0 weights"
+NSR_real,-0.2601503759398496,0.2679803337219606,20,0.6820826892586468,"200 real training patches, trained seed-0 weights"
+shots_10pct_real,-0.4451127819548871,0.0492252966921177,20,0.2704541326982898,"200 real training patches, trained seed-0 weights"
+lightcone_cnots,-0.3189221433964651,0.1705206723146617,20,0.6820826892586468,"200 real training patches, trained seed-0 weights"
+max_freq,0.3007926037591192,0.1975159897820333,20,0.6820826892586468,"200 real training patches, trained seed-0 weights"
+rms_random,0.5323308270676691,0.0156831251356959,20,,"random inputs and weights (Table 11), post hoc"
+NSR_random,-0.2872180451127819,0.2195043134627024,20,,"random inputs and weights (Table 11), post hoc"
+shots_10pct_random_noisefree,-0.5142857142857143,0.0203461282869806,20,,"random inputs and weights (Table 11), post hoc"

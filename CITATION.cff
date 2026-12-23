@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use these data, run records or scripts, please cite the paper."
+title: "HQNN-parallel and Quanvolutional Networks: source, data and run records of a size-matched, multi-seed reproduction of HQNN-Parallel and quanvolutional networks"
+type: dataset
+authors:
+  - family-names: Paul
+    given-names: Prithwineel
+    affiliation: "Department of Computer Science and Engineering, Institute of Engineering and Management (IEM), University of Engineering and Management (UEM), Kolkata, India"
+repository-code: "https://github.com/prithwineelpaul/HQNN-parallel-and-Quanvolutional-Networks"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - quantum machine learning
+  - hybrid quantum neural networks
+  - quanvolutional neural networks
+  - reproducibility
+  - benchmarking
+  - hardware noise
+preferred-citation:
+  type: article
+  title: "Do hybrid quantum layers help image classification? A size-matched, multi-seed reproduction of HQNN-Parallel and quanvolutional networks, with circuit-level noise analysis"
+  authors:
+    - family-names: Paul
+      given-names: Prithwineel
+      affiliation: "Department of Computer Science and Engineering, Institute of Engineering and Management (IEM), University of Engineering and Management (UEM), Kolkata, India"
+  status: in-preparation
+  year: 2026
+references:
+  - type: software
+    title: "HQNN-parallel: code for a size-matched, multi-seed reproduction of hybrid quantum neural networks for image classification"
+    authors:
+      - family-names: Paul
+        given-names: Prithwineel
+    repository-code: "https://github.com/prithwineelpaul/HQNN-parallel"
+    license: MIT
+  - type: article
+    title: "Quantum machine learning for image classification"
+    authors:
+      - family-names: Senokosov
+        given-names: Arsenii
+      - family-names: Sedykh
+        given-names: Alexandr
+      - family-names: Sagingalieva
+        given-names: Asel
+      - family-names: Kyriacou
+        given-names: Basil
+      - family-names: Melnikov
+        given-names: Alexey
+    journal: "Machine Learning: Science and Technology"
+    volume: 5
+    issue: 1
+    start: "015040"
+    year: 2024
+    doi: "10.1088/2632-2153/ad2aef"

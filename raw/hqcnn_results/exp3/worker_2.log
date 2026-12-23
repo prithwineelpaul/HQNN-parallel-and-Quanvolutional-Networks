@@ -1,0 +1,87 @@
+none             []
+ring             [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+chain_0to_last   [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)]
+paired_ring      [(0, 1), (2, 1), (2, 3), (4, 3), (4, 0)]
+paired_0to_last  [(0, 1), (2, 1), (2, 3), (4, 3), (0, 4)]
+fig7             [(2, 3), (0, 2), (0, 3)]
+chain            [(0, 1), (1, 2), (2, 3), (3, 4)]
+reverse_ring     [(1, 0), (2, 1), (3, 2), (4, 3), (0, 4)]
+paired           [(0, 1), (2, 1), (2, 3), (4, 3)]
+brickwork        [(0, 1), (2, 3), (1, 2), (3, 4)]
+star             [(0, 1), (0, 2), (0, 3), (0, 4)]
+all_to_all       [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
+HQNN-Parallel out (2, 10)
+HQNN-Quanv out    (2, 10)
+QNV-F7 qubit inputs for the patch [[a, c], [b, d]] = [[1, 3], [2, 4]]: [1.0, 2.0, 3.0, 4.0] (should be 1, 2, 3, 4)
+tune_QNV_lr0.0035488_sc1.8448: 22s
+tune_QNV_lr0.010699_sc2.2052: 22s
+tune_QNV-F7_lr0.069142_sc2.7803: 21s
+tune_QNV-F7_lr0.0033468_sc4.5217: 21s
+tune_C0-4q_lr0.076496_sc3.2943: 31s
+tune_C1-4q_lr0.10154_sc3.4849: 37s
+tune_C1-4q_lr0.13034_sc3.2313: 36s
+tune_CNN1_lr0.048625_sc3.1416: 2s
+tune_CNN1_lr0.010412_sc3.1416: 3s
+tune_CNN1_lr0.0036393_sc3.1416: 2s
+tune_CNN1_lr0.15438_sc3.1416: 2s
+tune_CNN4_lr0.0045647_sc3.1416: 2s
+tune_CNN4_lr0.029322_sc3.1416: 2s
+tune_CNN4_lr0.0040431_sc3.1416: 2s
+tune_C2-4q_lr0.1_sc3.1416: 35s
+tune_C4-4q_lr0.1_sc3.1416: 35s
+tune_C0-4q-L3RU_lr0.1_sc3.1416: 57s
+tune_C1-4q-L3RU_lr0.01_sc3.1416: 72s
+tune_QNV-L3RU_lr0.01_sc3.1416: 47s
+tune_C1-4q-Xro_lr0.01_sc3.1416: 33s
+tune_C1-4q-Rot_lr0.01_sc3.1416: 33s
+tune_all2all-4q_lr0.01_sc3.1416: 34s
+none             []
+ring             [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+chain_0to_last   [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)]
+paired_ring      [(0, 1), (2, 1), (2, 3), (4, 3), (4, 0)]
+paired_0to_last  [(0, 1), (2, 1), (2, 3), (4, 3), (0, 4)]
+fig7             [(2, 3), (0, 2), (0, 3)]
+chain            [(0, 1), (1, 2), (2, 3), (3, 4)]
+reverse_ring     [(1, 0), (2, 1), (3, 2), (4, 3), (0, 4)]
+paired           [(0, 1), (2, 1), (2, 3), (4, 3)]
+brickwork        [(0, 1), (2, 3), (1, 2), (3, 4)]
+star             [(0, 1), (0, 2), (0, 3), (0, 4)]
+all_to_all       [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
+HQNN-Parallel out (2, 10)
+HQNN-Quanv out    (2, 10)
+QNV-F7 qubit inputs for the patch [[a, c], [b, d]] = [[1, 3], [2, 4]]: [1.0, 2.0, 3.0, 4.0] (should be 1, 2, 3, 4)
+tune_all2all-4q_lr0.3_sc3.1416: 25s
+none             []
+ring             [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]
+chain_0to_last   [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)]
+paired_ring      [(0, 1), (2, 1), (2, 3), (4, 3), (4, 0)]
+paired_0to_last  [(0, 1), (2, 1), (2, 3), (4, 3), (0, 4)]
+fig7             [(2, 3), (0, 2), (0, 3)]
+chain            [(0, 1), (1, 2), (2, 3), (3, 4)]
+reverse_ring     [(1, 0), (2, 1), (3, 2), (4, 3), (0, 4)]
+paired           [(0, 1), (2, 1), (2, 3), (4, 3)]
+brickwork        [(0, 1), (2, 3), (1, 2), (3, 4)]
+star             [(0, 1), (0, 2), (0, 3), (0, 4)]
+all_to_all       [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
+HQNN-Parallel out (2, 10)
+HQNN-Quanv out    (2, 10)
+QNV-F7 qubit inputs for the patch [[a, c], [b, d]] = [[1, 3], [2, 4]]: [1.0, 2.0, 3.0, 4.0] (should be 1, 2, 3, 4)
+test_C0-4q_lr0.031593_sc2.0559_s4: 29s
+test_C0-4q-L2RU_lr0.03_sc3.1416_s4: 42s
+test_C0-4q-L3RU_lr0.03_sc3.1416_s3: 56s
+test_C1-4q-L2_lr0.01_sc3.1416_s1: 48s
+test_C1-4q-L2RU_lr0.1_sc3.1416_s1: 50s
+test_C1-4q-L3RU_lr0.03_sc3.1416_s3: 64s
+test_C1-4q-Rot_lr0.03_sc3.1416_s2: 29s
+test_C1-4q-Xro_lr0.01_sc3.1416_s3: 27s
+test_C1-4q-Zro_lr0.03_sc3.1416_s4: 25s
+test_C3-4q_lr0.03_sc3.1416_s0: 32s
+test_C4-4q_lr0.03_sc3.1416_s1: 32s
+test_CNN1_lr0.01_sc3.1416_s2: 2s
+test_CNN4_lr0.0045647_sc3.1416_s0: 2s
+test_CNN4_lr0.0045647_sc3.1416_s3: 2s
+test_QNV_lr0.14006_sc1.9947_s1: 19s
+test_QNV-F7_lr0.027411_sc2.6530_s1: 19s
+test_QNV-L2RU_lr0.03_sc3.1416_s1: 29s
+test_QNV-L3RU_lr0.03_sc3.1416_s2: 41s
+test_all2all-4q_lr0.1_sc3.1416_s4: 33s
